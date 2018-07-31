@@ -15,7 +15,7 @@ A few base classes exist that handle everything except controller-specific thing
         }
         super().__init__(self, opts)
 ### Example identify routine
-    def checkController(self, dev):
+    def isThisMe(self, dev):
         resp = self.SendRecv(self.commands['identify'], dev)
         if not resp['data'] or resp['retval']:
             return False
