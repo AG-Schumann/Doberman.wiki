@@ -12,7 +12,11 @@ _Correct as of 2018-07-31_
 ### Doberman
 * `stop` : stops Doberman
 * `restart` : reloads all controllers
-* `runmode <runmode>` : changes runmode
+* `runmode <runmode>` : changes the global runmode
+### Plugins
+These commands are accepted by all plugins
+* `stop` : stops the plugin (this won't really be accepted unless you are running in standalone mode as Doberman will immediately try to restart the plugin)
+* `runmode <runmode>` : changes the runmode for this plugin
 ### cryocon_22c
 * `setpoint <channel> <value>` : sets the temperature setpoint for the given channel
 * `stop` : shuts down both feedback loops
