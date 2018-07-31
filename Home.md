@@ -29,15 +29,15 @@ Installation tested for Ubuntu 18.04. YMMV.
 ### Doberman
 1. Clone the git repo: `git clone https://github.com/AG-Schumann/Doberman.git`
 
-Doberman assumes a certain database structure, described here. There are three databases, 'data' holds the readings from the controllers; 'logging' stores alarms, commands issued to controllers, logging messages, and the history of changes to the controller configurations; 'settings' stores information about emergency contacts, the settings of all controllers, and the values used in the various operating modes (logging levels, message frequency, etc). 'data' and 'logging' will be created when needed, but the 'settings' needs to be created beforehand. See [Controllers](plugins), [Contacts](contacts), and below for more information.
+Doberman assumes a certain database structure, described here. There are three databases, 'data' holds the readings from the controllers; 'logging' stores alarms, commands issued to controllers, logging messages, and the history of changes to the controller configurations; 'settings' stores information about emergency contacts, the settings of all controllers, and the values used in the various operating modes (logging levels, message frequency, etc). 'data' and 'logging' will be created when needed, but the 'settings' needs to be created beforehand. See [Controllers](Plugins), [Contacts](Contacts), and below for more information.
 
 ### Webapp
 There is also a nice Webapp that allows for convenient remote viewing of the system. Check it out [here](https://github.com/AG-Schumann/webapp.git)
 
 ***
 ## Setup
-Once all the requisite software is ready, the database needs to be populated with the information necessary for operation. Load config files (see [Controllers](plugins)) with `./DobermanDB.py --add-controller <filename>`, add contacts with `./DobermanDB.py --add-contact`, and operational modes with `./DobermanDB.py --add-opmode`.
+Once all the requisite software is ready, the database needs to be populated with the information necessary for operation. Load config files (see [Controllers](Plugins)) with `./DobermanDB.py --add-controller <filename>`, add contacts with `./DobermanDB.py --add-contact`, and operational modes with `./DobermanDB.py --add-opmode`.
 
 ***
 ## Operation
-Doberman is run by calling `./Doberman.py [--runmode RUNMODE] [--standalone]`. When run in standalone mode, it just monitors the database for alarms; you are responsible for ensuring the other controllers are running. If in 'normal' mode, Doberman starts all controllers it knows about (ie, what ever is in the database). Interaction with the process while it's running is done via the database (DobermanDB.py). You can issue commands to the process (see [Commands](commands) for more) and change alarm/warning levels. To stop, you can kill Doberman with ctrl-c, or issue the 'doberman stop' command.
+Doberman is run by calling `./Doberman.py [--runmode RUNMODE] [--standalone]`. When run in standalone mode, it just monitors the database for alarms; you are responsible for ensuring the other controllers are running. If in 'normal' mode, Doberman starts all controllers it knows about (ie, what ever is in the database). Interaction with the process while it's running is done via the database (DobermanDB.py). You can issue commands to the process (see [Commands](Commands) for more) and change alarm/warning levels. To stop, you can kill Doberman with ctrl-c, or issue the 'doberman stop' command.
