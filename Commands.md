@@ -19,7 +19,7 @@ These commands are accepted by all plugins
 * `runmode <runmode>` : changes the runmode for this plugin
 ### cryocon_22c
 * `setpoint <channel> <value>` : sets the temperature setpoint for the given channel
-* `stop` : shuts down both feedback loops
+* `loop stop` : shuts down both feedback loops
 ### isegNHQ
 * `Vset <value>` : sets the voltage setpoint for the active channel
 * `Itrip <value>` : sets the current trip threshold
