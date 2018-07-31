@@ -24,17 +24,10 @@ These commands are accepted by all plugins
 * `Vset <value>` : sets the voltage setpoint for the active channel
 * `Itrip <value>` : sets the current trip threshold
 * `Vramp <value>` : sets the voltage ramp rate
-### iseries
-None
-### labjack
-None
 ### MKS_MFC
 * `setpoint <value>` : sets the flow setpoint
 * `value <auto|close|purge>` : sets the valve mode
-### RAD7
-None
-### smartec_uti
-None
-### Teledyne
 * `setpoint <value>` : sets the flow setpoint
 * `setpoint <auto|open|closed>` : sets the valve mode
+
+Any controller not listed does not accept commands
