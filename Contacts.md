@@ -2,12 +2,14 @@
 
 ## Contacts
 Info about contacts is stored in the database under `settings/contacts`. Each contact has the following information:
-   {
+
+    {
         'name' : <contact name>,
         'sms' : <contact sms>,
         'email' : <contact email>,
         'status' : ('ON')|('SMS')|('MAIL')|('OFF')
     }
+
 Most fields are self-explanatory. The `status` field is how each contact receives messages. `OFF` means they receive no messages, `MAIL` is email only, `SMS` is SMS only, `ON` means they will receive both SMS and email messages.
 
 ## Alarms and Warnings
