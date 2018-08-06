@@ -26,7 +26,7 @@ These commands are accepted by all plugins
 * `Vramp <value>` : sets the voltage ramp rate
 ### MKS_MFC
 * `setpoint <value>` : sets the flow setpoint
-* `value <normal|close|purge>` : sets the valve mode
+* `value <auto|close|purge>` : sets the valve mode
 ### Teledyne
 * `setpoint <value>` : sets the flow setpoint
 * `setpoint <auto|open|closed>` : sets the valve mode
