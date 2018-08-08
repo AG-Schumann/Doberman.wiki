@@ -5,7 +5,6 @@ A few base classes exist that handle everything except controller-specific thing
 
 ### Example constructor
     def __init__(self, opts):
-        self.logger = logging.getLogger(opts['name'])
         self._msg_start = '*'
         self._msg_end = '\r\n'
         self.commands = {
@@ -45,8 +44,7 @@ New controllers can be added by filling a text file with the configuration setti
         "name" : "smartec_uti1",
         "status" : {
                 "testing" : "ON",
-                "default" : "ON",
-                "recovery" : "ON"
+                "default" : "ON"
         },
         "alarm_status" : {
                 "testing" : [
@@ -58,11 +56,6 @@ New controllers can be added by filling a text file with the configuration setti
                         "ON",
                         "ON",
                         "ON"
-                ],
-                "recovery" : [
-                        "OFF",
-                        "OFF",
-                        "OFF"
                 ]
         },
         "warning_low" : {
@@ -72,11 +65,6 @@ New controllers can be added by filling a text file with the configuration setti
                         0
                 ],
                 "default" : [
-                        0,
-                        0,
-                        0
-                ],
-                "recovery" : [
                         0,
                         0,
                         0
@@ -92,11 +80,6 @@ New controllers can be added by filling a text file with the configuration setti
                         0,
                         0,
                         0
-                ],
-                "recovery" : [
-                        0,
-                        0,
-                        0
                 ]
         },
         "alarm_low" : {
@@ -109,11 +92,6 @@ New controllers can be added by filling a text file with the configuration setti
                         0,
                         0,
                         0
-                ],
-                "recovery" : [
-                        0,
-                        0,
-                        0
                 ]
         },
         "alarm_high" : {
@@ -123,11 +101,6 @@ New controllers can be added by filling a text file with the configuration setti
                         0
                 ],
                 "default" : [
-                        0,
-                        0,
-                        0
-                ],
-                "recovery" : [
                         0,
                         0,
                         0
@@ -144,12 +117,7 @@ New controllers can be added by filling a text file with the configuration setti
                         3,
                         3,
                         3
-                ],
-                "recovery" : [
-                        3,
-                        3,
-                        3
-            ]
+                ]
         },
         "description" : [
             "SLM1",
@@ -165,7 +133,8 @@ New controllers can be added by filling a text file with the configuration setti
             "c_ref" : 181,
             "mode" : 2
         },
-        "runmode" : "testing"
+        "runmode" : "testing",
+        "online" : False
     }
 
 What the fields mean:
@@ -179,5 +148,7 @@ What the fields mean:
 * `number_of_data`: how many values you read from the controller in each read cycle
 * `address`: how to connect to the device. Serial devices must have a `ttyUSB` field and should have a `serialID` field, which is some uniquely-identifying quantity. LAN controllers need `ip` and `port` fields.
 * `additional_params`: any other quantities your controller will need while operating.
+* `runmode`: the current runmode (determines which alarm settings are used)
+* `online`: if the plugin is currently running
 
 Pass a file with this information in it to the DobermanDB and it will add the controller to the database.
