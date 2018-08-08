@@ -6,6 +6,10 @@ Commands have a fairly simple format:
 
 For instance, the command `doberman stop` tells the Doberman executable to stop. The command `isegNHQ Vset 1000.0` tells the isegNHQ plugin to set the voltage (Vset) to 1000.0 volts. An important caveat is that each part of the program only ever really sees the second half of the command. The name ('doberman', 'isegNHQ', etc) is stored in a separate field in the database. For the controller code that parses the command, [regular expressions](https://xkcd.com/208) should be used (see [this](https://github.com/AG-Schumann/Doberman/pull/20) PR). Everyone checks very regularly for un-acknowledged commands, so any issued command should be handled shortly after is it logged. Superusers can log commands to be issues at some point in the future.
 
+## Adding commands to controllers
+
+To add a command to a controller, it must be added to the `command_patterns` member in the controller's constructor. This member is a list, and each item in that list is a tuple of `(re.compile(), func)` objects. The first item is a compiled regular expression to match the desired command, and the second is a function that accepts the corresponding match object and returns the command string to be issued to the controller (which is then passed to SendRecv).
+
 ## Accepted commands
 
 _Correct as of 2018-07-31_
