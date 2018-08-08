@@ -17,6 +17,9 @@ A few base classes exist that handle everything except controller-specific thing
         self.command_patterns = [
             (re.compile('some regex here'), lambda x : self.commands['set_cmd'].format(**x.groupdict()))
         ]
+
+Controller-specific quantities are stored in the `additional_params` field in the database doc, and are automatically loaded in the parent constructor. If there are commands to be written to the controller to initialize it properly, reimplement the `_getControl` method (see the code for details).
+
 ### Example identify routine
     def isThisMe(self, dev):
         resp = self.SendRecv(self.commands['identify'], dev)
@@ -25,6 +28,9 @@ A few base classes exist that handle everything except controller-specific thing
         if resp['data'] == self.serialID:
             return True
         return False
+
+The `isThisMe` method is only necessary for USB controllers (those inheriting `SerialController`). The `serialID` is part of the `address` field in the config doc and is automatically loaded. For others the return value of this function is ignored, so it can be either `True` or `False` (as long as the function is implemented).
+
 ### Example Readout routine
     def Readout(self):
         vals = []
