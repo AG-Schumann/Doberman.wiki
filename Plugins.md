@@ -10,9 +10,13 @@ A few base classes exist that handle everything except controller-specific thing
         self.commands = {
             'read0' : 'something your controller understands',
             'read1' : 'also something your controller understands',
+            'set_cmd' : 'also something your controller understands',
             'identify' : 'how your controller identifies itself'
         }
         super().__init__(self, opts)
+        self.command_patterns = [
+            (re.compile('some regex here'), lambda x : self.commands['set_cmd'].format(**x.groupdict()))
+        ]
 ### Example identify routine
     def isThisMe(self, dev):
         resp = self.SendRecv(self.commands['identify'], dev)
