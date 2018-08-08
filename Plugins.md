@@ -34,7 +34,7 @@ A few base classes exist that handle everything except controller-specific thing
                 vals.append(float(resp['data'])
         return {'retval' : status, 'data' : vals}
 
-For info about commands, see [here](commands)
+For info about commands, see [here](Commands)
 
 ## Controller configuration
 
