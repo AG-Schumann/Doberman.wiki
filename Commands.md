@@ -10,6 +10,8 @@ For instance, the command `doberman stop` tells the Doberman executable to stop.
 
 To allow a controller to accept a new command, it must be added to the `command_patterns` member in the controller's constructor. This member is a list, and each item in that list is a tuple of `(re.compile(), func)` objects. The first item is a compiled regular expression to match the desired command, and the second is a function that accepts the corresponding match object and returns the command string to be issued to the controller (which is then passed to SendRecv). Continuing the above example with the isegNHQ, a possible regex is `Vset (?P<value>-?[0-9]+(?:\.[0-9]+)?)`, and the function is `lambda x : self.setcommand.format(cmd=self.commands['Vset'], value=x.group('value'))`. If you do not know regular expressions, try [here](https://regular-expressions.info). If a lambda function is not sufficient, a class method can also be used, as long as it takes a match object as an argument.
 
+Also, add a class-wide member `accepted_commands`, so the `help` command will do something.
+
 ## Accepted commands
 
 _Correct as of 2018-07-31_
