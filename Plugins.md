@@ -1,7 +1,7 @@
 # Plugins and Controllers
 
 ## Controller code
-A few base classes exist that handle everything except controller-specific things (like what commands to issue). Your class should inherit from either `ControllerBase.SerialController` or `ControllerBase.LANController` (or for special cases `ControllerBase.Controller`). You need to add a small amount of code for the constructor, a routine that allows your controller to identify itself, the main routine that pulls the information you want from the controller. If you want your controller to accept specific commands, create a `command_patterns` member as described [here](Commands).
+A few base classes exist that handle everything except controller-specific things (like what commands to issue). Your class should inherit from either `ControllerBase.SerialController` or `ControllerBase.LANController` (or for special cases `ControllerBase.Controller`). You need to add a small amount of code for the constructor, a routine that allows your controller to identify itself, the main routine that pulls the information you want from the controller. If you want your controller to accept specific commands, create a `command_patterns` member as described [here](Commands), and also add a class-wide member 'accepted_commands', which is a list of accepted commands and a brief description.
 
 ### Example constructor
     def __init__(self, opts):
