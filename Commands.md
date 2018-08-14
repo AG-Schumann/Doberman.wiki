@@ -14,7 +14,7 @@ Also, add a class-wide member `accepted_commands`, so the `help` command will do
 
 ## Accepted commands
 
-_Correct as of 2018-07-31_
+_Correct as of 2018-08-14_
 ### Doberman
 Format `doberman <command>`
 * `stop` : stops Doberman
@@ -27,6 +27,7 @@ These commands are accepted by all plugins. Format `<plugin name> <command>`. Us
 * `start` : sets current status to 'ON'
 * `sleep` : sets the current status to 'OFF'
 * `restart` : restarts the controller (within 30 seconds)
+* `help` : lists all commands accepted by the specified controller
 ### cryocon_22c
 * `setpoint <channel> <value>` : sets the temperature setpoint for the given channel
 * `loop stop` : shuts down both feedback loops
