@@ -42,7 +42,7 @@ The `isThisMe` method is only necessary for USB controllers (those inheriting `S
                 vals.append(0)
             else:
                 vals.append(float(resp['data'])
-        return {'retval' : status, 'data' : vals}
+        return {'retcode' : status, 'data' : vals}
 
 For info about commands, see [here](Commands)
 
