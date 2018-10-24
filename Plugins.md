@@ -88,7 +88,7 @@ New controllers can be added by filling a text file with the configuration setti
     }
 
 What the fields mean:
-* `name`: the name of the sensor. This determines the name of the file the program will look for (stripping any numbers at the end, unless it is necessary)
+* `name`: the name of the sensor. This determines the file the program will look for (stripping numbers at the end if necessary)
 * `status`: if the sensor is used in the various operational modes
 * `readings`: an array of documents (one for each distinct value the sensor records) containing:
   * `description`: a short description of this reading
