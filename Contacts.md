@@ -7,11 +7,11 @@ Info about contacts is stored in the database under `settings/contacts`. Each co
         'name' : <contact name>,
         'sms' : <contact sms>,
         'email' : <contact email>,
-        'status' : ('ON')|('SMS')|('MAIL')|('OFF')
+        'status' : <integer>
     }
 
-Most fields are self-explanatory. The `status` field is how each contact receives messages. `OFF` means they receive no messages, `MAIL` is email only, `SMS` is SMS only, `ON` means they will receive both SMS and email messages.
+Most fields are self-explanatory. The `status` field is what level of alarm messages this contact will receive (-1 disables). A higher number means the situation must be worse before this contact is notified.
 
 ## Alarms and Warnings
 
-The Doberman main executable monitors the database for alarms logged by the controllers. Controllers log alarms with a max frequency at most the value specified in the controller's config doc. Doberman pulls all unacknowledged alarms/warnings from the database, collates them into a single message, and then sends it to any contacts with the correct status. Warnings are only sent via email, alarms are send by both SMS and email. Information about the server connection information (for sending messages) is stored in the `contacts` collection in a document with the field `conn_details`. Messages are sent with a max frequency set by the current operational mode.
+The Doberman main executable monitors the database for alarms logged by the controllers. Controllers log alarms with a max frequency at most the value specified in the controller's config doc. Doberman pulls all unacknowledged alarms/warnings from the database, collates them into a single message for each alarm level, and then sends it to any contacts with the corresponding level. Message protocols are stored in the `alarm_config` collection with documents that look like `{"level" : 2, "protocols" : ["email", "sms"]}` (for instance), which indicates that a level 2 alarm causes messages to be issued by both email and sms. If a document for a given alarm level doesn't exist, it defaults to email. Information about the server connection information (for sending messages) is stored in the `alarm_config` collection in a document with the field `connection_details`. Messages are sent with a max frequency set by the current operational mode.
