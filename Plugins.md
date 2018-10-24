@@ -57,23 +57,23 @@ New controllers can be added by filling a text file with the configuration setti
                 "default" : "ON",
                 "recovery" : "ON"
         },
-	    "readings" : [
-		    {
-		        "description" : "slm1",
-		        "level" : {
-		            "default" : 0,
-		            "testing" : -1,
-		            "recovery" : 1
-		        },
-		        "recurrence" : 3,
-		        "alarms" : [
-		            [3,8],
-		            [2,9],
-		            [1,10]
-		        ],
-		    },
-		    ...
-	    ],
+        "readings" : [
+            {
+                "description" : "slm1",
+                "level" : {
+                    "default" : 0,
+                    "testing" : -1,
+                    "recovery" : 1
+                },
+                "recurrence" : 3,
+                "alarms" : [
+                    [3,8],
+                    [2,9],
+                    [1,10]
+                ],
+            },
+            ...
+        ],
         "readout_interval" : 5,
         "address" : {
             "serialID" : "DN01NAN7",
