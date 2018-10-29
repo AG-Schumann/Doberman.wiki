@@ -1,4 +1,4 @@
-PID feedback control was implemented in [PR #x](https://github.com/ag-schumann/doberman/pulls/x), transforming Doberman from merely slow monitoring software into actual slow control software.
+PID feedback control was implemented in [PR #39](https://github.com/ag-schumann/doberman/pulls/39), transforming Doberman from merely slow monitoring software into actual slow control software.
 
 Controllers that wish to use the feedback loop must implement a FeedbackReadout method, which measures only the process variable and returns `[timestamp, value, status]`. Also, the config document must have a `feedback` field, with the following form:
 
