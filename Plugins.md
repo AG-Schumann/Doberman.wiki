@@ -1,7 +1,7 @@
 # Plugins and Controllers
 
 ## Controller code
-A few base classes exist that handle everything except controller-specific things (like what commands to issue). Your class should inherit from either `ControllerBase.SerialController` or `ControllerBase.LANController` (or for special cases `ControllerBase.Controller`). You need to add a small amount of code for the constructor, a routine that allows your controller to identify itself, the main routine that pulls the information you want from the controller. If you want your controller to accept specific commands, create a `command_patterns` member as described [here](Commands), and also add a class-wide member 'accepted_commands', which is a list of accepted commands and a brief description.
+A few base classes exist that handle everything except controller-specific things (like what commands to issue). Your class should inherit from either `ControllerBase.SerialController` or `ControllerBase.LANController` (or for special cases `ControllerBase.Controller`) depending on how your controller connects to the host machine. You need to add a small amount of code for the constructor, a routine that allows your controller to identify itself, the main routine that pulls the information you want from the controller. If you want your controller to accept specific commands, create a `command_patterns` member as described [here](Commands), and also add a class-wide member 'accepted_commands', which is a list of accepted commands and a brief description.
 
 ### Example constructor
     def __init__(self, opts):
@@ -18,6 +18,11 @@ A few base classes exist that handle everything except controller-specific thing
             (re.compile('some regex here'), lambda x : self.commands['set_cmd'].format(**x.groupdict()))
         ]
 
+Description of fields:
+* `_msg_start`: the character(s) prepended to any message delivered to the controller
+* `_msg_end`: the character(s) appended to any message delivered to the controller
+* `commands`: a dictionary (or possibly list) of commands that can be issued to the controller that will make the controller do something or return some useful quantity.
+
 Controller-specific quantities are stored in the `additional_params` field in the database doc, and are automatically loaded in the parent constructor. If there are commands to be written to the controller to initialize it properly, reimplement the `_getControl` method (see the code for details).
 
 ### Example identify routine
@@ -29,7 +34,7 @@ Controller-specific quantities are stored in the `additional_params` field in th
             return True
         return False
 
-The `isThisMe` method is only necessary for USB controllers (those inheriting `SerialController`). The `serialID` is part of the `address` field in the config doc and is automatically loaded. For others the return value of this function is ignored, so it can be either `True` or `False` (as long as the function is implemented, but it shouldn't ever get called so you can probably get around it).
+The `isThisMe` method is only necessary for USB controllers (those inheriting `SerialController`). The `serialID` is part of the `address` field in the config doc and is automatically loaded.
 
 ### Example Readout routine
     def Readout(self):
