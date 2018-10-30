@@ -5,6 +5,7 @@ Controllers that wish to use the feedback loop must implement the `FeedbackReado
     "feedback" : {
         "status" : "ON",  # or "OFF"
         "gains" : [Kp, Ti, Td],  # 0 disables a given entry (Kp==0 disables all of it), Ti and Td are in seconds
+        "data_index" : int,  # which index in the controller's main data readout is the one being controlled (necessary if we need to pull from the database to fill the buffer)
         "n_filter" : int,  # buffer length above which to low-pass filter the buffer (0 disables filter)
         "filter_percentiles" : [low, high],  # percentiles [0-100] of the buffer for the filter to keep
         "frequency" : float,  # seconds to wait between calls to FeedbackReadout()
