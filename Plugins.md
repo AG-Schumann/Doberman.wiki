@@ -53,15 +53,10 @@ For info about commands, see [here](Commands)
 
 ## Controller configuration
 
-New controllers can be added by filling a text file with the configuration settings. The format must be a python-readable dictionary:
+New controllers can be added by filling a text file with the configuration settings. The format must be json-encodable:
 
     {
         "name" : "smartec_uti1",
-        "status" : {
-                "testing" : "ON",
-                "default" : "ON",
-                "recovery" : "ON"
-        },
         "readings" : [
             {
                 "description" : "slm1",
@@ -88,13 +83,11 @@ New controllers can be added by filling a text file with the configuration setti
             "c_ref" : 181,
             "mode" : 2
         },
-        "runmode" : "testing",
-        "online" : False
+        "runmode" : "testing"
     }
 
 What the fields mean:
 * `name`: the name of the sensor. This determines the file the program will look for (stripping numbers at the end if necessary)
-* `status`: if the sensor is used in the various operational modes
 * `readings`: an array of documents (one for each distinct value the sensor records) containing:
   * `description`: a short description of this reading
   * `level`: a dictionary mapping runmodes to minimum alarm levels (-1 disables)
@@ -103,6 +96,4 @@ What the fields mean:
 * `address`: how to connect to the device. Serial devices must have a `ttyUSB` field and should have a `serialID` field, which is some uniquely-identifying quantity. LAN controllers need `ip` and `port` fields.
 * `additional_params`: any other quantities your controller will need while operating.
 * `runmode`: the current runmode (determines which alarm settings are used)
-* `online`: if the plugin is currently running (set to False)
-
 Pass a file with this information in it to the DobermanDB and it will add the controller to the database.
