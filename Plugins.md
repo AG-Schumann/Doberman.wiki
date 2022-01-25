@@ -1,120 +1,76 @@
-# Plugins and Sensors
+# Plugins and devices
 
-## Sensor code
-A few base classes exist that handle everything except sensor-specific things (like what commands to issue). A sensor that connects via serial (COM/USB) should inherit from `SensorBase.SerialSensor`, sensors connecting via ethernet should inherit from `SensorBase.LANSensor`, sensors requiring no hardware (for instance, system monitors that only need to make shell calls) should inherit from `SensorBase.SofwareSensor`, or for special cases `SensorBase.Sensor`. You need to add a small amount of code for sensor initialization, a routine that allows your sensor to identify itself (only necessary for USB sensors), and how to extract the desired information from each reading. If you want your sensor to accept specific commands, create a `command_patterns` member as described [here](Commands), and also add a class-wide member 'accepted_commands', which is a list of accepted commands and a brief description. The `ExampleController.py` file contains a detailed explanation of how to implement required members and methods.
+A few base classes exist that handle everything except device-specific things (like what commands to issue). A device that connects via serial (COM/USB) should inherit from `BaseDevice.SerialDevice`, sensors connecting via ethernet should inherit from `BaseDevice.LANDevice`, sensors requiring no hardware (for instance, system monitors that only need to make shell calls) should inherit from `BaseDevice.SofwareDevice`, or for special cases `BaseDevice.Device`. You need to add a small amount of code for device initialization and how to extract the desired information from the data the device returns. If you want your device to accept specific inter-process commands, implement a `process_command` member that accepts a string. Let's look at one example here
 
-### Example initialization
-    def SetupBeforeOpening(self):
-        self._msg_start = '*'
-        self._msg_end = '\r\n'
-        self.commands = {
-            'read0' : 'something your sensor understands',
-            'read1' : 'also something your sensor understands',
-            'set_cmd' : 'also something your sensor understands',
-            'identify' : 'how your sensor identifies itself',
-            'prepare' : 'something that prepares your sensor for operation'
-        }
-        self.command_patterns = [
-            (re.compile('some regex here'), lambda x : self.commands['set_cmd'].format(**x.groupdict()))
-        ]
-        self.reading_commands = [self.commands['read'], self.commands['also_read']]
-        self.read_pattern = re.compile(b'OK;(?P<value>%s)' % utils.number_regex.encode())
-        self.err_pattern = re.compile(b'ERR;')
+## Example code
+    from Doberman import LANDevice, utils
+    import re
     
-    def SetupAfterOpening(self):
-       self.SendRecv(self.commands['prepare'])
+    class SomeDeviceName(LANDevice):
+Here we'll inherit from `LANDevice` because this connects via ethernet.
 
-Description of fields:
-* `_msg_start`: the character(s) prepended to any message delivered to the controller
-* `_msg_end`: the character(s) appended to any message delivered to the controller
-* `commands`: a dictionary (or possibly list) of commands that can be issued to the controller that will make the controller do something or return some useful quantity.
-* `reading_commands`: this is a required member. This is the list of commands to be issued to the sensor corresponding to each reading the sensor records.
-* `read_pattern`: a regular expression that is helpful for parsing the sensor's output
-* `err_pattern`: a regular expression helpful for determining if the sensor successfully read out one value
+        def set_parameters(self):
+            self._msg_end = ';\n'
+            self._msg_start = '*'
+            self.value_pattern = re.compile(f'(?P<value>{utils.number_regex})'.encode())
+This function sets parameters that are necessary for operation and is called before any attempt is made to connect to the device. All of these are optional if not needed by your device.
+* `_msg_start`: the character(s) prepended to any message delivered to the device
+* `_msg_end`: the character(s) appended to any message delivered to the device
+* `value_pattern`: a compiled regex with a named `value` group. Data read by the device will be scanned for this pattern, and the `value` group will be passed on. `utils.number_regex` is a regex pattern that will match any integer or floating-point number.
 
-Sensor-specific quantities are stored in the `additional_params` field in the database doc, and are automatically loaded in the constructor. If there are commands to be issued to the sensor to initialize it properly, implement the SetupAfterOpening method (see the code for details).
+        def setup(self):
+            self.send_recv('stop')
+This function, if implemented, is called just after establishing a connection to the device. Useful if, for instance, the device automatically sends data continuously, and you want it to stop. `send_recv` is the function responsible for direct communication with the device, and we're telling to send `stop` to the device. The device itself will receive `self._msg_start + 'stop' + self._msg_end`, and we assume it knows what this means.
 
-### Example identify routine
-    def isThisMe(self, dev):
-        resp = self.SendRecv(self.commands['identify'], dev)
-        if not resp['data'] or resp['retval']:
-            return False
-        if resp['data'] == self.serialID:
-            return True
-        return False
+        def process_one_value(self, name, data):
+            return float(data)
+If you don't specify a `value_pattern` above, you should implement this function. The two arguments are `name`, which is the name of a sensor, and `data`, which is a raw `bytes` string the device returned that should contain the number we're interested in. This function is responsible for unpacking the binary and returning a float (or int, if appropriate). In this case we just float-cast the data but you can do whatever operations you want here.
 
-The `isThisMe` method is only necessary for USB controllers (those inheriting `SerialSensor` and connected to the system via USB). The `serialID` should be part of the `address` field in the config doc and will be automatically loaded.
+        def execute_command(self, command):
+            quantity, value = command[4:].rsplit(' ', maxsplit=1)
+            if quantity == 'setpoint':
+                return f'setpt:{value}'
+This function should be implemented if your device has remotely-specifiable parameters that might need changing during operation, for instance a setpoint or a manually-controlled heater or something. The input command will have format `set <quantity> <value>`, eg `set setpoint 177.6` so here we separate that into `quantity` and `value` parts. The return should be a string that will be issued to the device. A return value of `None` indicates that the command was not understood, and no action will be taken.
 
-### Example reading processing
-    def ProcessOneReading(self, index, data):
-        if self.error_pattern.search(data):
-            return -1
-        m = self.read_pattern.search(data):
-        if not m:
-            return -2
-        return float(m.group('value'))
+### Where to put the driver
 
-For info about commands, see [here](Commands)
+We recommend a git repo containing all your drivers. We made the decision to version-control these separately from the Doberman core for maintainability reasons. You'll need to deploy this repo somewhere, and specify the path in the host configuration.
 
-## Sensor configuration
+## Database entry
 
-New sensors can be added by filling a text file with the configuration settings. The format must be json-encodable:
+You need to make an entry in the database so Doberman knows what's what. The entry should look like this:
 
     {
-        "name" : "smartec_uti1",
-        "readings" : [
-            {
-                "name" : "slm1",
-                "description" : "Short level meter 1",
-                "readout_interval" : 15,
-                "config" : 
-                    {
-                        "default" :
-                            {
-                                "level" : 0,
-                                "active" : true
-                            },
-                        "testing" :
-                            {
-                                "level" : -1,
-                                "active" : true
-                            },
-                        "recovery" :
-                            {
-                                "level" : 1,
-                                "active" : false
-                            }
-                    },
-                "recurrence" : 3,
-                "alarms" : [
-                    [3,8],
-                    [2,9],
-                    [1,10]
-                ],
-            },
-            ...
-        ],
+        "name" : "SomeDeviceName1",
         "address" : {
-            "serialID" : "DN01NAN7",
-            "tty" : "USB6"
+            "ip" : "192.168.2.44",
+            "port" : 2885
         },
         "additional_params" : {
             "c_ref" : 181,
             "mode" : 2
         },
-        "runmode" : "testing"
+        "status": "offline",
+        "host": "slow_control_slave1",
+        "commands": [
+            {
+                "example": "set setpoint 177.6",
+                "pattern": "set setpoint [value]"
+            }
+        ],
+        "sensors": {
+            "T_LAB_01": "READ:tc1",
+            "T_LAB_02": "READ:tc2",
+            "W_LAB_01": "READ:heat1"
+        },
     }
 
 What the fields mean:
 * `name`: the name of the sensor. This determines the file the program will look for (stripping numbers at the end if necessary)
-* `readings`: an array of documents (one for each distinct value the sensor records) containing:
-  * `name`: an abbreviation used to specify the database collection this reading's values will be written to
-  * `description`: a short description of this reading
-  * `config`: a dictionary mapping runmodes to minimum alarm levels (-1 disables) and if this reading should be read out
-  * `readout_interval`: the time in seconds between reads of this value.
-  * `recurrence`: how many successive readings outside the alarm range must accumulate before an alarm is raised
-  * `alarms`: a list of `[low alarm value, high alarm value]` lists for each level of alarms (in order of increasing severity)
-* `address`: how to connect to the device. Serial devices must have a `tty` field (`S[\d]` for COM connections or `USB[\d]` for USB connections) and should have a `serialID` field, which is some uniquely-identifying quantity. LAN controllers need `ip` and `port` fields.
-* `additional_params`: any other quantities your controller will need while operating.
-* `runmode`: the current runmode (determines which alarm settings are used)
-Pass a file with this information in it to the DobermanDB and it will add the controller to the database.
+* `address`: how to connect to the device. LAN controllers need `ip` and `port` fields. Serial devices must have a `tty` field (`S[\d]` for COM connections or `USB[\d]` for USB connections) and also a `baud`. If you specify a full path as the tty (eg `/dev/my_dev_here`) it'll use that, otherwise it assumes it's of the form `/dev/tty{tty}`.
+* `additional_params`: any other quantities your controller will need while operating. These quantities are set as class attributes before `self.set_parameters` is called.
+* `status`: either `online` or `offline`, this field is the status of the device readout.
+* `host`: the hostname of whichever machine is responsible for this device.
+* `commands`: a list of dictionaries detailing commands this device accepts. Used mainly for user benefit, the device driver doesn't know about these.
+* `sensors`: a dictionary that details all the sensors this device reads, and how to actually read them. The keys of the dict are the names of sensors (with a corresponding entry in the [database](Database)) and the values are quantities that the device itself understands (ie, see its documentation).
+Doberman will add a few extra fields it needs for operation, but these are the things you need to specify.
