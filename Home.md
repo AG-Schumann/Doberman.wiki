@@ -8,8 +8,8 @@ _2022-01-25_
 2. Installation
 
 **Other pages:**
-* (Database)[Database]
-* (Plugins)[Plugins]
+* [Database](Database)
+* [Plugins](Plugins)
 
 ***
 ## Overview
