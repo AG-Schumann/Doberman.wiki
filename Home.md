@@ -3,11 +3,13 @@ Welcome to the Doberman wiki!
 
 _2022-01-25_
 
-**Table of Contents:**
+**This page:**
 1. Overview
 2. Installation
-3. Setup
-4. Operation
+
+**Other pages:**
+* (Database)[Database]
+* (Plugins)[Plugins]
 
 ***
 ## Overview
@@ -15,7 +17,7 @@ Doberman: Detector OBservation and Error Reporting Multiadaptive ApplicatioN: a 
 
 ### Glossary
 * **device** - A physical hardware module you attach to a computer or the network that can be communicated with. This module has at least one sensor attached to it.
-* **sensor** - a thing that measures a quantity, for instance a pressure gauge or thermocouple.
+* **sensor** - a thing that measures a quantity, for instance a pressure gauge or load cell or PT100, etc.
 * **plugin** - code that Doberman uses to communicate with a _device_.
 
 ***
@@ -30,6 +32,7 @@ Installation tested for Ubuntu 18.04. YMMV.
 2. Make users with suitable roles. You'll want a generic account with read/write access for Doberman (and its plugins), an admin role, and possibly also a godmode role.
 3. Connection info needs to be set as an environment variable: `export DOBERMAN_MONGO_URI="mongodb://${username}:${password}@${host}:${port}/admin` or equivalent.
 4. You can use a cloud-based solution rather than hosting your own database, but the system will probably crash if there's any transient interruption in the external connection.
+5. Doberman assumes a certain database structure, described on [this page](Database).
 
 ### InfluxDB
 1. Follow [the instructions](https://portal.influxdata.com/downloads/) to download and setup InfluxDB.
@@ -41,15 +44,6 @@ Installation tested for Ubuntu 18.04. YMMV.
 2. Activate the environment (if you made one): `conda activate <environment name>`
 3. Install the packages: `python setup.py develop`
 
-Doberman assumes a certain database structure, described here. There are three databases, 'data' holds the readings from the controllers; 'logging' stores alarms, commands issued to controllers, logging messages, and the history of changes to the controller configurations; 'settings' stores information about emergency contacts, the settings of all controllers, and the values used in the various operating modes (logging levels, message frequency, etc). 'data' and 'logging' will be created when needed, but the 'settings' needs to be created beforehand. See [Controllers](Plugins), [Contacts](Contacts), and below for more information.
 
-### Webapp
-There is also a nice Webapp that allows for convenient remote viewing of the system. Check it out [here](https://github.com/AG-Schumann/webapp.git)
-
-***
-## Setup
-Once all the requisite software is ready, the database needs to be populated with the information necessary for operation. Load config files (see [Controllers](Plugins)) with `./DobermanDB.py --add-controller <filename>`, add contacts with `./DobermanDB.py --add-contact`, and operational modes with `./DobermanDB.py --add-opmode`. You'll need to make a collection called `defaults` in the `settings` database, containing only one document. This document should have a `runmode` field (for the current runmode), an `online` field (set to `False`), and a `tty_update` field (set to a date).
-
-***
-## Operation
-Doberman is run by calling `./Doberman.py [--runmode RUNMODE] [--start-all]`. If `--start-all` is specified, all not-currently-running controllers are started as daemons, otherwise Doberman just monitors the database for alarms. Interaction with the process while it's running is done via the database (DobermanDB.py). You can issue commands to the process (see [Commands](Commands) for more) and change alarm/warning levels. To stop, you can kill Doberman with ctrl-c, or issue the 'doberman stop' command. If Doberman starts the plugins, the `Longwatch.py` program might be useful as it will display any log messages (it is basically `tail -f`, but for the database).
+### Web interface
+There is also a nice web application that was designed as a user front-end. Check it out [here](https://github.com/AG-Schumann/doberview2.git). We won't cover setup or use here, but the base assumption is that you're going to be using this as the interface.
