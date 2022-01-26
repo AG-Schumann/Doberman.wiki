@@ -58,3 +58,39 @@ What the fields mean:
 Doberman will add a few extra fields for internal use but these are the minimum that must be specified.
 
 Index this collection on the `name` field.
+
+#### Sensors
+
+Each sensor needs an entry in the `sensors` collection. Each entry should look like this:
+
+    {
+        "name" : "T_LAB_01",
+        "description" : "Lab temperature, by door",
+        "units" : "C",
+        "status" : "online",
+        "topic" : "temperature",
+        "subsystem" : "lab",
+        "readout_interval" : 5,
+        "alarm_recurrence" : 3,
+        "alarm_thresholds" : [13, 28],
+        "alarm_level" : 0,
+        "pipelines" : [ ],
+        "device" : <device name>
+    }
+
+What the fields mean:
+* `name`: a unique name for this sensor. We found `<quantity>_<subsystem>_<number>` a scheme that scaled well.
+* `description`: a text description of what this sensor measures
+* `units`: measurement units
+* `status`: either `online` or `offline`. Should this sensor be read out if its owning device is online?
+* `topic`: the physical quantity being measured (temperature, pressure, etc). This determines where in Influx the values go.
+* `subsystem`: a larger grouping of sensors proved convenient for us. Things like `lab` or `inner_cryostat` or `gas_system`, etc.
+* `readout_interval`: how often in seconds this sensor should be read out
+* `alarm_recurrence`: how many subsequent values outside of the alarm thresholds must occur before an alarm state is entered.
+* `alarm_thresholds`: low and high thresholds that demarcate the "safe" or "acceptable" range of values.
+* `alarm_level`: the base alarm level.
+* `pipelines`: a list of pipelines that require this sensor. Used by the website, not by Doberman.
+* `device`: the name of the readout device
+
+See the [alarm page](Alarms) for more info about alarms and how they work. Index this collection on the `name` field.
+
