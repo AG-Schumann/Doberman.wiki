@@ -94,3 +94,53 @@ What the fields mean:
 
 See the [alarm page](Alarms) for more info about alarms and how they work. Index this collection on the `name` field.
 
+#### Experiment configuration
+
+There are a variety of things where you just need to store a few pieces of system-wide information, and the `experiment_config` collection is designed for this. There isn't any fixed schema, but you'll need three documents that look like this:
+
+##### Influx settings:
+
+    {
+        "name" : "influx",
+        "url" : "http://192.168.131.2:8096",
+        "bucket" : "data_bucket",
+        "org" : "pancake",
+        "precision" : "ms",
+        "token" : <token>,
+        "db" : "slowdata"
+    }
+
+What the fields mean:
+* `name`: `influx`
+* `url`: the URL where things on your subnet can access the InfluxDB instance.
+* `bucket`: the name of the bucket where you want the sensor data stored
+* `org`: the name of the organization you set up in Influx
+* `precision`: the precision you want timestamps to use.
+* `token`: the access token you generated for Influx
+* `db`: the name of the mapped database to access the specified bucket.
+
+See below for more info on InfluxDB setup
+
+##### Hypervisor settings
+
+The hypervisor is the Monitor responsible for making sure the system is running and communicating with itself properly. Its entry should look like this:
+
+    {
+        "name" : "hypervisor",
+        "period" : 60,
+        "processes" : {
+                "managed" : [],
+                "active" : []
+        },
+        "restart_timeout" : 300,
+        "status" : "offline",
+        "path" : "/global/software/doberman/scripts",
+        "remote_heartbeat" : {
+                "status" : "send",
+                "address" : "user@host",
+        },
+        "dispatch_port" : 8942,
+        "host" : "apollo"
+    }
+
+What the fields mean:
