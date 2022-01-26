@@ -167,8 +167,36 @@ Global settings about alarms, like connection details and stuff.
                 600
         ],
         "connection_details" : {
+                "email" : {
+                        "server" : "smtp.gmail.com",
+                        "port" : 587,
+                        "fromaddr" : <email>,
+                        "password" : <password>
+                },
+                "sms" : {
+                        "server" : "sms.smscreator.de",
+                        "identification" : <identification>,
+                        "contactaddr" : <email>
+                },
+                "twilio" : {
+                        "url" : <url>,
+                        "auth" : [
+                                <auth code 1>,
+                                <auth code 2>
+                        ],
+                        "fromnumber" : <mobile number>,
+                        "maxmessagelength" : 1500
+                }
 
         }
     }
 
 What the fields mean:
+* `name`: `alarm`
+* `silence_duration`: pipelines that generate alarms will automatically silence themselves (suppressing further alarms) for this many seconds, so you don't get spammed
+* `escalation_config`: how long an alarm stays at a given level (in seconds) before it's escalated.
+* `connection_details`: a dict with all the info the AlarmMonitor needs to send emails, SMS messages, and phone calls.
+
+See the [alarm page](Alarms) for more info about alarms.
+
+This collection doesn't really need indexing as there are only 3 entries.
