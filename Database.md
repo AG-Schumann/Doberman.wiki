@@ -144,3 +144,31 @@ The hypervisor is the Monitor responsible for making sure the system is running 
     }
 
 What the fields mean:
+* `name`: `hypervisor`
+* `period`: how often (in seconds) the main logic loop runs. This number determines how often everything in the entire system checks in with the database to say that it's still alive.
+* `processes`: a dictionary containing `managed` and `active` lists. Devices add and remove themselves from the `active` list as they start and stop. The hypervisor will do everything it can to make sure devices in the `managed` list are running.
+* `restart_timeout`: how often (in seconds) the hypervisor can restart crashing or otherwise non-responsive device readouts.
+* `status`: either `online` or `offline`
+* `path`: the directory where the `start_process.sh` script lives on your global network drive.
+* `remote_heartbeat`: who watches the watchmen? If your lab has a power cut there's a good chance that networking infrastructure goes down with it, and without this any alarms don't reach you. The hypervisor can either `send` or `receive` remote heartbeats from other Doberman installations. This is done by putting a timestamp into a file in the `/scratch` directory on the remote machine (ssh info specified in the `address` field, also optionally `port` if you don't use 22). If this timestamp is too old, an alarm is raised by the receiver that will hopefully reach you sooner rather than later.
+* `dispatch_port`: this is the port number the interprocess dispatcher listens on.
+* `host`: the hostname of the machine where the hypervisor runs.
+
+##### Alarm configuration
+
+Global settings about alarms, like connection details and stuff.
+
+    {
+        "name" : "alarm",
+        "silence_duration" : 300,
+        "escalation_config" : [
+                64800,
+                7200,
+                600
+        ],
+        "connection_details" : {
+
+        }
+    }
+
+What the fields mean:
