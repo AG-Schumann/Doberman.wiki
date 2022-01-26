@@ -1,18 +1,10 @@
-Welcome to the Doberman wiki!
 # Doberman
 
 _2022-01-25_
 
-**Other pages:**
-* [This page: overview and setup](Home)
-* [Database](Database)
-* [Plugins and readout device code](Plugins)
-* [Pipelines](Pipelines)
-* [Alarms](Alarms)
-
 
 ## Overview
-Doberman: Detector OBservation and Error Reporting Multiadaptive ApplicatioN: a generic slow-control application for small to medium experiments. Works great for O(10)-O(100) quantities but should scale to O(1000).
+Doberman: Detector OBservation and Error Reporting Multiadaptive ApplicatioN: a generic application for process control and monitoring (we call this "slow control") for small to medium experiments. Works great for O(10)-O(100) quantities but should scale to O(1000).
 
 ### Glossary
 * **device** - A physical hardware module you attach to a computer or the network that can be communicated with. This module has at least one sensor attached to it.

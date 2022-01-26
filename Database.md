@@ -1,12 +1,5 @@
 # The Databases
 
-**Other pages:**
-* [Overview and setup](Home)
-* [This page: Database](Database)
-* [Plugins and readout device code](Plugins)
-* [Pipelines](Pipelines)
-* [Alarms](Alarms)
-
 ## MongoDB
 
 This database is used for storing configuration data (roughly 1 MB) and also logging messages and information about current alarms (will reach gigabytes after a few years of use)

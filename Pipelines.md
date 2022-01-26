@@ -1,13 +1,5 @@
 # Pipelines
 
-**Other pages:**
-* [Overview and setup](Home)
-* [Database](Database)
-* [Plugins and readout device code](Plugins)
-* [This page: Pipelines](Pipelines)
-* [Alarms](Alarms)
-
-
 ## Brief
 
 Pipelines are a framework to allow for complex processing tasks to be done on the data. Alarm processing is implemented as a pipeline, PID control is a pipeline, and other tasks can also be done. This framework also allows for data from multiple sensors to be considered in the generation of alarms, which was not possible previously. Basically almost any complex automatable task that relies on the freshest of data can be done via the Pipeline framework.
@@ -18,13 +10,13 @@ A pipeline is a directed graph. You'll want to start with drawing a picture of w
 
 First, what data inputs are we going to need? For the thermosiphon we want the temperature of the bottom copper block (`T_TS_01`) and the temperature setpoint (`T_TS_03`). Let's also low-pass filter the temperature so we don't try to control on noise. The variable we want to control on is the difference between the setpoint and current value (known as the "error"), so we'll want to calculate that. Then we'll need the PID node that actually does the PID control of the heater. Here's what the graph could look like:
 
-![Basic graph](/images/graph.png)
+![Basic graph](images/graph.png)
 
 There are a couple of rules that must be followed. First, graph nodes inputting data into the pipeline must be endpoints, ie you can't have anything upstream of them, so we aren't able to put bottom temp and bottom setpoint into the same leg of the graph. Second, to join input streams coming from different input nodes you have to do a merging operation. This is how the pipeline deals with the inputs all having their own timestamps, and other rare cases where you have multiple variables with the same name floating around. Third, this is a directed graph. Data flows from input nodes to things downstream of them. Nodes only have at best a vague idea of the existence of things downstream.
 
 With these rules in mind, we can transform Figure 1 into something more concrete.
 
-![More concrete graph](/images/graph1.png)
+![More concrete graph](images/graph1.png)
 
 We have two `InfluxSourceNodes` because we're pulling two values from Influx. We lowpass filter the temperature, merge the two input streams, evaluate the error, and then let the PID controller do its magic. Now we need to turn this into a configuration that Doberman will understand. There are, for the most part, three different parts of the config and we'll look at each in turn.
 
