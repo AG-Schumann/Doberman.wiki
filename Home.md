@@ -24,7 +24,7 @@ Doberman: Detector OBservation and Error Reporting Multiadaptive ApplicatioN: a 
 ## Installation
 Installation tested for Ubuntu 18.04. YMMV.
 ### Anaconda
-1. Download and install [Anaconda with python >=3.8](https://www.anaconda.com/products/individual).
+1. Download and install [Anaconda with python >=3.8](https://www.anaconda.com/products/individual) (see the Infrastructure section below for some caveats)
 2. Make yourself an environment with a fancy name (for instance, 'doberman'): `conda create -n <env_name>`. Packages will get installed later. You can get away without making an environment but it can complicate testing.
 
 ### MongoDB
@@ -47,3 +47,21 @@ Installation tested for Ubuntu 18.04. YMMV.
 
 ### Web interface
 There is also a nice web application that was designed as a user front-end. Check it out [here](https://github.com/AG-Schumann/doberview2.git). We won't cover setup or use here, but the base assumption is that you're going to be using this as the interface.
+
+### Infrastructure
+
+We recommend having a server as the central host of the [databases](Database). You could do most of it off a Raspberry Pi, but querying for data can be relatively intense so a server will give you better performance. The server doesn't need particularly generous resources, but MongoDB will take half of the available RAM regardless of how much data there is. We use a second-hand DAQ server from XENON1T with 4C/8T and 24 GB of memory. You'll also need storage for the databases. Slow control data is very squeezy, unless you're doing crazy things you aren't going to need more than order(100 GB). It's also really convenient to have a central network drive where you can put software and log files, and you may as well use this disk to do this. If you host the [website](https://github.com/AG-Schumann/doberview2) on the server as well then it's fewer things you need to run on UPS.
+
+#### Python
+
+Your server is probably going to be running x86_64 architecture, and things based on the Raspberry Pi run ARM (ARMv7 for the Pi 3, and ARMv8 for the Pi 4). This means you need separate python binaries. Doberman uses needs at least python3.8, and anaconda doesn't offer anything newer than python3.6 for the ARMv7. We built python3.9 from source for our Pis.
+
+You can use a single common installation of Doberman and its plugins, but you are probably going to need multiple python binaries. Environment management in this regards can be tricky but you can do a lot with careful manipulation of `PATH`.
+
+#### Readout infrastructure
+
+We had a very good experience basing the readout on the Raspberry Pi-based Revolution Pi PLC. There are other Pi-based PLCs (for instance one from Industrial Shields), and you'll probably have a similar experience with them. We very strongly recommend *against* using a bunch of things that connect via RS232-USB converters. That way lies madness and frustration. RS232 is ok because it's statically addressed, but USB is dynamically addressed, so unless you are really good with udev rules, the device mapped to `/dev/ttyUSB0` can change.
+
+A lot of things still use RS232 or RS485 so it's worth finding a small industrial PC or something you can use to read them out. There are also Serial-Ethernet adaptors we use, but having one box dedicated to serial devices also works, if you end up with a large number of such readout devices.
+
+Pressure sensors tend to come with 4-20 mA readout, which the Revolution Pi has lots of slots for. Vacuum sensors have rather more options, external readout devices might be necessary. The RevPi does have readout channels for PT100 or PT1k modules, but only in limited quantity. We designed multiplexers using the MOS4051 IC that make use of digital output channels and the advantage of logarithmic scaling via multiplexing. We can probably provide our schematics.
