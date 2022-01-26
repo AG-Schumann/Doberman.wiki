@@ -200,3 +200,35 @@ What the fields mean:
 See the [alarm page](Alarms) for more info about alarms.
 
 This collection doesn't really need indexing as there are only 3 entries.
+
+#### Alarm settings
+
+Doberman will attempt to send alarms in different ways depending on how severe the alarm is. The `alarm_config` collection determines this. Entries look like this:
+
+    {
+        "level" : 0,
+        "protocols" : [
+                "email"
+        ]
+    }
+
+What the fields mean:
+* `level`: the alarm level
+* `protocols`: a list of ways that Doberman will distribute alarm messages at this severity. Currently Doberman knows how to work with `email`, `sms`, and `phone`.
+
+#### Pipelines
+
+Pipelines are sufficiently complicated they get their own page [here](Pipelines).
+
+#### Hosts
+
+Each computer where Doberman will run needs to have an entry in the `hosts` collection. Entries should look like this:
+
+    {
+        "name": "apollo",
+        "plugin_dir": [
+            "/global/software/doberman_pancake"
+        ]
+    }
+
+`name` is the hostname and `plugin_dir` is a list of directories where the plugin codes can be found.
