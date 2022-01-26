@@ -1,11 +1,11 @@
 # The Databases
 
-**This page:**
-* MongoDB
-  * General setup
-  * Collections and their uses
-* InfluxDB
-  * General setup
+**Other pages:**
+* [Overview and setup](Home)
+* [This page: Database](Database)
+* [Plugins and readout device code](Plugins)
+* [Pipelines](Pipelines)
+* [Alarms](Alarms)
 
 ## MongoDB
 
@@ -17,7 +17,7 @@ You'll need one account with read-write permissions that Doberman will use. It's
 
 ### Subdivision
 
-Doberman uses one database per experiment, with a number of collections containing various things.
+Doberman uses one database per experiment, with a number of collections containing various things. This is not alphabetically organized because some things are used more often, and I put those closer to the top.
 
 #### Devices
 
@@ -75,7 +75,8 @@ Each sensor needs an entry in the `sensors` collection. Each entry should look l
         "alarm_thresholds" : [13, 28],
         "alarm_level" : 0,
         "pipelines" : [ ],
-        "device" : <device name>
+        "device" : <device name>,
+        "value_xform": [0, 1]
     }
 
 What the fields mean:
@@ -91,8 +92,9 @@ What the fields mean:
 * `alarm_level`: the base alarm level.
 * `pipelines`: a list of pipelines that require this sensor. Used by the website, not by Doberman.
 * `device`: the name of the readout device
+* `value_xform`: optional, you can have a polynomial tranformation applied to the raw number a sensor returns before it gets sent downstream. This is useful for converting from ADC units into physical quantities. Values are given in little-endian form, and the result is calculated by `sum(a_i*x**i for i, a_i in enumerate(value_xform))` so a value of `[0, 1]` means no change.
 
-See the [alarm page](Alarms) for more info about alarms and how they work. Index this collection on the `name` field.
+See the [alarm page](Alarms) for more info about alarms and how they work. Index this collection on the `name` field. These values are regularly refreshed by things in Doberman that use them, so expect fairly prompt responses to changes.
 
 #### Experiment configuration
 
@@ -270,4 +272,43 @@ It's useful to push some log messages to the database, and the go into the `log_
     }
 
 The field names should be self-explanatory. Index the `date` field and whatever else you think will be useful.
+
+#### Contacts
+
+The `contacts` collection contains contact information that Doberman will use to distribute alarms. Entries look like this:
+
+    {
+        "name": <unique name>,
+        "sms": <mobile number>,
+        "email": <email address>,
+        "status": 0,
+        "first_name": <first_name>,
+        "last_name": <last_name>
+    }
+
+The fields should mostly be self-explanatory. `name` could be the first name and last initial, or anything that's unique. If too many people have too similar names, complain to their parents about their lack of creativity. `status` is either 0 if this person should not be contacted or 1 if they should.
+
+#### Shifts
+
+When Doberman wants to send alarm messages it first figures out who to send the messages to. This it does by looking at who is currently on shift, as determined by the `shifts` collection, and contacting these people. Entries look like this:
+
+    {
+        "start": <Date>,
+        "end": <Date>,
+        "key": "YYYY-MM-DD",
+        "shifters": [
+            "shifter1",
+            "shifter2"
+        ]
+    }
+
+Again, the fields should be self-explanatory. The entries in the `shifters` field should match the `name` fields in the `contacts` collection. Put an index on the `start` and `end` fields.
+
+## InfluxDB
+
+The setup for Influx is much simpler. Follow the steps [here](https://docs.influxdata.com/influxdb/v2.0/install/?t=Linux) and you'll probably have most things ready. Make sure to generate an access token. You will need two buckets, one "default" bucket for the bulk of the data, and another `sysmon` bucket that's for the system monitors. We use an infinite retention policy for "normal" data and 30 days for system monitor data. Also, map both of these buckets and their retention policies to database names so you can query them using the InfluxDBv1 query style which is better, see [here](https://docs.influxdata.com/influxdb/v2.0/query-data/influxql/#map-unmapped-buckets). Put the info about the "default" bucket into the `influx` doc described above under `experiment_config`.
+
+Data are written to the bucket with the following schema. The measurement is the sensor's topic, tags are the name of the sensor, the name of the readout device, and the name of the subsystem. Fields are the value itself, and also the low and high alarm thresholds. A line-format example is shown here with ms precision on the timestamp
+
+    temperature,device=DeviceNameHere,sensor=T_LAB_01,subsystem=lab value=23.5,alarm_low=13,alarm_high=28 1643200124097
 

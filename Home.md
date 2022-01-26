@@ -3,15 +3,14 @@ Welcome to the Doberman wiki!
 
 _2022-01-25_
 
-**This page:**
-1. Overview
-2. Installation
-
 **Other pages:**
+* [This page: overview and setup](Home)
 * [Database](Database)
-* [Plugins](Plugins)
+* [Plugins and readout device code](Plugins)
+* [Pipelines](Pipelines)
+* [Alarms](Alarms)
 
-***
+
 ## Overview
 Doberman: Detector OBservation and Error Reporting Multiadaptive ApplicatioN: a generic slow-control application for small to medium experiments. Works great for O(10)-O(100) quantities but should scale to O(1000).
 
@@ -20,7 +19,7 @@ Doberman: Detector OBservation and Error Reporting Multiadaptive ApplicatioN: a 
 * **sensor** - a thing that measures a quantity, for instance a pressure gauge or load cell or PT100, etc.
 * **plugin** - code that Doberman uses to communicate with a _device_.
 
-***
+
 ## Installation
 Installation tested for Ubuntu 18.04. YMMV.
 ### Anaconda

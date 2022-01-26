@@ -34,7 +34,7 @@ This function should be implemented if your device has remotely-specifiable para
 
 ### Where to put the driver
 
-We recommend a git repo containing all your drivers. We made the decision to version-control these separately from the Doberman core for maintainability reasons. You'll need to deploy this repo somewhere, and specify the path in the host configuration.
+We recommend a git repo containing all your drivers. We made the decision to version-control these separately from the Doberman core for maintainability reasons. You'll need to deploy this repo somewhere, and specify the path in the host configuration (see the "host" section in the [database page](Database).
 
 ## Database entry
 

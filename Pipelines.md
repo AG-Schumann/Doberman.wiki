@@ -1,0 +1,295 @@
+# Pipelines
+
+**Other pages:**
+* [Overview and setup](Home)
+* [Database](Database)
+* [Plugins and readout device code](Plugins)
+* [This page: Pipelines](Pipelines)
+* [Alarms](Alarms)
+
+
+## Brief
+
+Pipelines are a framework to allow for complex processing tasks to be done on the data. Alarm processing is implemented as a pipeline, PID control is a pipeline, and other tasks can also be done. This framework also allows for data from multiple sensors to be considered in the generation of alarms, which was not possible previously. Basically almost any complex automatable task that relies on the freshest of data can be done via the Pipeline framework.
+
+## How to create a pipeline
+
+A pipeline is a directed graph. You'll want to start with drawing a picture of what that graph should look like. As an example we'll look at a PID feedback controller for the thermosiphon. Normally this is the job of the cryocon, but that's why this is an example.
+
+First, what data inputs are we going to need? For the thermosiphon we want the temperature of the bottom copper block (`T_TS_01`) and the temperature setpoint (`T_TS_03`). Let's also low-pass filter the temperature so we don't try to control on noise. The variable we want to control on is the difference between the setpoint and current value (known as the "error"), so we'll want to calculate that. Then we'll need the PID node that actually does the PID control of the heater. Here's what the graph could look like:
+
+![Basic graph](/images/graph.png)
+
+There are a couple of rules that must be followed. First, graph nodes inputting data into the pipeline must be endpoints, ie you can't have anything upstream of them, so we aren't able to put bottom temp and bottom setpoint into the same leg of the graph. Second, to join input streams coming from different input nodes you have to do a merging operation. This is how the pipeline deals with the inputs all having their own timestamps, and other rare cases where you have multiple variables with the same name floating around. Third, this is a directed graph. Data flows from input nodes to things downstream of them. Nodes only have at best a vague idea of the existence of things downstream.
+
+With these rules in mind, we can transform Figure 1 into something more concrete.
+
+![More concrete graph](/images/graph1.png)
+
+We have two `InfluxSourceNodes` because we're pulling two values from Influx. We lowpass filter the temperature, merge the two input streams, evaluate the error, and then let the PID controller do its magic. Now we need to turn this into a configuration that Doberman will understand. There are, for the most part, three different parts of the config and we'll look at each in turn.
+
+First is the pipeline definition, where we tell Doberman what the graph looks like. All nodes are required to specify a `type` and a `name`, most need an `input_var`, and who is `upstream` of them. See below for the complete documentation.
+
+    "pipeline": [
+        {
+            "name": "source_temp",
+            "type": "InfluxSourceNode",
+            "input_var": "T_TS_01",
+            "output_var": "temp_bot"
+        },
+        {
+            "name": "source_sp",
+            "type": "InfluxSourceNode",
+            "input_var": "T_TS_03",
+            "output_var": "temp_sp"
+        },
+        {
+            "name": "lowpass_filter",
+            "type": "LowPassFilter",
+            "input_var": "temp_bot",
+            "upstream": ["source_temp"]
+        },
+        {
+            "name": "merge",
+            "type": "MergeNode",
+            "upstream": ["lowpass_filter", "source_sp"]
+        },
+        {
+            "name": "eval_error",
+            "type": "EvalNode",
+            "upstream": ["merge"],
+            "input_var": ["temp_sp", "temp_bot"],
+            "operation": "v['temp_sp'] - (c['scale'] * v['temp_bot'] + c['offset'])",
+            "output_var": "err"
+        },
+        {
+            "name": "pid",
+            "type": "PIDControl",
+            "upstream": ["eval_error"],
+            "control_target": "revpi1",
+            "control_value": "thermosiphon_heater",
+            "input_var": "err"
+        }
+    ]
+
+
+Important things:
+
+* The order in which you specify nodes doesn't matter. Worst case it takes a few extra milliseconds in setup
+* The PIDControl node doesn't exist at time of writing.
+* The quotes in the operation of the EvalNode are important. Use single quotes inside the string, as shown above.
+* upstream must be a list, even if there's only one node, and it references the names of other nodes. If you don't specify unique names for nodes in a pipeline, expect things to behave strangely.
+* Things specified in the pipeline field can't be changed without restarting the pipeline.
+* The lowpass filter could be downstream of the merge node without affecting the overall behavior.
+
+Many nodes also take "runtime" parameters that are updated before every cycle of the pipeline. For a full description see below. The nodes here take the following options:
+
+    "node_config": {
+        "lowpass_filter": {
+            "length": 5
+        },
+        "eval_error": {
+            "scale": 2.4,
+            "offset": 273.14
+        },
+        "pid": {
+            # something reasonable here
+        }
+    }
+
+Again, the names of nodes need to match.
+
+Finally, the pipeline needs a name
+
+  "name": "example_pipeline"
+
+If you aren't doing this from the website you'll also need to specify `status` (`inactive`) and `depends_on` (a list of the names of the sensors this pipeline needs). I recommend using the website because it will update the cross-references.
+
+All together, the config looks like this:
+
+    {
+        "name": "example_pipeline",
+        "node_config": {
+            "lowpass_filter": {
+                "length": 5
+            },
+            "eval_error": {
+                "scale": 2.4,
+                "offset": 273.14
+            },
+            "pid": {
+                # something reasonable here
+            }
+        },
+        "pipeline": [
+            {
+                "name": "source_temp",
+                "type": "InfluxSourceNode",
+                "input_var": "T_TS_01",
+                "output_var": "temp_bot"
+            },
+            {
+                "name": "source_sp",
+                "type": "InfluxSourceNode",
+                "input_var": "T_TS_03",
+                "output_var": "temp_sp"
+            },
+            {
+                "name": "lowpass_filter",
+                "type": "LowPassFilter",
+                "input_var": "temp_bot",
+                "upstream": ["source_temp"]
+            },
+            {
+                "name": "merge",
+                "type": "MergeNode",
+                "upstream": ["lowpass_filter", "source_sp"]
+            },
+            {
+                "name": "eval_error",
+                "type": "EvalNode",
+                "upstream": ["merge"],
+                "input_var": ["temp_sp", "temp_bot"],
+                "operation": "v['temp_sp'] - (c['scale'] * v['temp_bot'] + c['offset'])",
+                "output_var": "err"
+            },
+            {
+                "name": "pid",
+                "type": "PIDControl",
+                "upstream": ["eval_error"],
+                "control_target": "revpi1",
+                "control_value": "thermosiphon_heater",
+                "input_var": "err"
+            }
+        ]
+    }
+
+Note that the PIDControl node doesn't exist as of writing, but I hope it's otherwise clear.
+
+## Pipeline reference
+
+## Node options
+
+Nodes take some options during construction and others during runtime. Construction options must be specified in the `pipeline` field, runtime or config options in the `node_config` field.
+
+### Common options
+Construction fields:
+
+* `type`: the type of node (probably listed on this page)
+* `upstream`: a list of names of upstream nodes, required for everything except SourceNodes
+* `input_var`: the name (ie, Doberman sensor name, or `output_var` of something further up the graph) of the input variable this node expects. Required for everything except MergeNodes, will be a list of such quantities for EvalNodes. Not all nodes will actually use this field but it must be specified (blank is ok).
+* (Optional) `output_var`: the name of the output variable. Defaults to `input_var`
+
+### InfluxSourceNode
+
+This node pulls the most recent value from Influx.
+
+#### Config options:
+
+None
+
+### LowPassFilter
+This node filters its input by taking the median of its buffer.
+
+#### Config options:
+
+* `length`: The median of this number of values will be propagated downstream. If an even number is specified, the average of the two numbers adjacent to the middle is used.
+
+### MergeNode
+This node merges streams originating from different SourceNodes. You can use them whenever, but they are required when you have multiple SourceNodes otherwise the timestamps will go wonky.
+
+#### Config options:
+
+None
+
+### IntegralNode
+
+This node calculates the average of its input buffer using the trapezoid rule. The result is scaled to the time interval present in the data.
+
+#### Config options:
+
+* `length`: how many values the buffer should contain (not time, you'll need to do the math yourself). Don't set it to 1 or it will crash
+
+### DifferentialNode
+
+This node calculates the derivative of its input buffer via a least-squares fit.
+
+#### Config options:
+
+* `length`: how many items the buffer should contain. Don't set this to 1 or it will crash.
+
+### PolynomialNode
+
+This node performs some polynomial transformation of its input.
+
+#### Config options:
+
+* `transform`: a polynomial transform by which to multiply the integral in the form `sum(a_i*x**i)`, where `x` is the input value and `a_i` are the polynomial coefficients. `[0,1]` gives the unchanged value, keep adding more terms for a higher-order polynomial. Little-endian ordering (ie, first term is the constant, second term is the linear coefficient, third quadratic, etc). Technically optional, but kinda pointless otherwise
+
+### InfluxSinkNode
+
+This node writes a value back to Influx. The reading name will be the `output_var`, the device `pipeline`, and the value will be the `input_var`.
+
+#### Construction options:
+
+* `topic`: the physical quantity represented (temperature, pressure, etc)
+
+#### Config options:
+
+None
+
+### Generic control nodes
+
+This covers things like the ValveControlNode and anything else wishing to affect a change in the system.
+
+#### Construction options:
+
+* `control_target`: the name of the sensor that handles thing that needs to be controlled, eg `revpi1`
+* `control_value`: the name of the quantity that is being controlled, for instance `fast_cooling_valve`
+
+#### Config arguments:
+
+Determined by the child class
+
+### SimpleAlarmNode
+
+This node does a simple alarm calculation, based on `low < val < high`
+
+#### Config options:
+
+None
+
+### SensorRespondingAlarm
+
+This node throws an error if a value shows up later than it's supposed to
+
+#### Config options:
+
+None
+
+### EvalNode
+
+This node executes a user-specified operation. Input values are collected into a dict named `v` and config values into a dict named `c`, so the operation can access them. For instance, `v['input_var1'] + 0.3*math.sin(v['input_var2'] + c['offset'])` is a valid two-input operation. The math library is available.
+
+#### Construction options:
+
+* `operation`: the mathematical operation you want performed. For reasons, it'll work best if you use single quotes inside the string.
+* `input_var`: this needs to be a list of names of `output_var` quantities from further up the processing chain
+* `output_var`: if you don't include this expect crashes
+
+#### Config options:
+
+* `c`: a dict of constants to be used in your operation.
+
+### GeneralValveControl
+This node controls a binary output, probably a solenoid valve, but could be a pump or other thing that has a binary operational states. Requires two eval nodes upstream that output booleans named `condition_a` and `condition_b`. When one of these is met, the corresponding value set in the config is output.
+
+#### Construction options:
+
+See 'Generic Control Nodes'
+
+#### Config options:
+
+* `output_a`: the output value if `condition_a` is true. Default 1, can be anything that the `control_target` understands.
+* `output_b`: same for `condition_b`
+
