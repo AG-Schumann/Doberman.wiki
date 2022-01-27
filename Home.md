@@ -51,8 +51,12 @@ You can use a single common installation of Doberman and its plugins, but you ar
 
 #### Readout infrastructure
 
-We had a very good experience basing the readout on the Raspberry Pi-based Revolution Pi PLC. There are other Pi-based PLCs (for instance one from Industrial Shields), and you'll probably have a similar experience with them. We very strongly recommend *against* using a bunch of things that connect via RS232-USB converters. That way lies madness and frustration. RS232 is ok because it's statically addressed, but USB is dynamically addressed, so unless you are really good with udev rules, the device mapped to `/dev/ttyUSB0` can change.
+We had a very good experience basing the readout on the Raspberry Pi-based Revolution Pi PLC. There are other Pi-based PLCs (for instance one from Industrial Shields), and you'll probably have a similar experience with them. We very strongly recommend *against* using a bunch of things that connect via RS232-USB converters. That way lies madness and frustration. RS232 is ok because it's statically addressed, but USB is dynamically addressed, so unless you are really good with udev rules (I tried and failed), the device mapped to `/dev/ttyUSB0` can change.
 
 A lot of things still use RS232 or RS485 so it's worth finding a small industrial PC or something you can use to read them out. There are also Serial-Ethernet adaptors we use, but having one box dedicated to serial devices also works, if you end up with a large number of such readout devices.
 
 Pressure sensors tend to come with 4-20 mA readout, which the Revolution Pi has lots of slots for. Vacuum sensors have rather more options, external readout devices might be necessary. The RevPi does have readout channels for PT100 or PT1k modules, but only in limited quantity. We designed multiplexers using the MOS4051 IC that make use of digital output channels and the advantage of logarithmic scaling via multiplexing. We can probably provide our schematics.
+
+#### User management
+
+Create a `doberman` user on all of the machines that are going to be part of the network. Some things will be simpler if they all have the same `uid`, unless you're better at setting nfs parameters than I am. Create and distribute password-less ssh keys for this account so the hypervisor can get around.

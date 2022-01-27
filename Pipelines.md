@@ -4,6 +4,14 @@
 
 Pipelines are a framework to allow for complex processing tasks to be done on the data. Alarm processing is implemented as a pipeline, PID control is a pipeline, and other tasks can also be done. This framework also allows for data from multiple sensors to be considered in the generation of alarms, which was not possible previously. Basically almost any complex automatable task that relies on the freshest of data can be done via the Pipeline framework.
 
+## Usage
+
+Pipelines have one of three states: `active`, `silent`, and `inactive`. The first and last should be pretty clear. A `silent` pipeline is very similar to an `active` one, except anything that involves affecting the outside world are suppressed. This means that silent control pipelines keep their buffers full and are appraised of developments in whatever they control, but don't actually do anything. Silent alarm pipelines keep watching for deviations from normal conditions but don't log new alarms.
+
+Pipelines only run as fast as the sensors they depend on. Various problems show up if identical timestamps start appearing for the same quantity, so a node will throw an error if it gets the same value twice from the database. If you speed up the `readout_interval` of the sensors a pipeline depends on, the pipeline will speed up to match automatically; pipelines don't have an independent processing interval. Additionally, the pipeline does have a constant drift of 1ms per cycle, because you don't want a pipeline to get slightly ahead of the sensors it needs. This bit of drift makes this situation largely impossible.
+
+When pipelines start it takes a few cycles for the internal buffers to fill up. If one node errors out, that process cycle is terminated, and some buffer nodes will error if they don't have enough in the buffer. Pipelines automatically silence themselves for as many cycles as they think are necessary, after which they will behave with whatever `status` is given in their config.
+
 ## How to create a pipeline
 
 A pipeline is a directed graph. You'll want to start with drawing a picture of what that graph should look like. As an example we'll look at a PID feedback controller for the thermosiphon. Normally this is the job of the cryocon, but that's why this is an example.
