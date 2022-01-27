@@ -305,3 +305,44 @@ Data are written to the bucket with the following schema. The measurement is the
 
     temperature,device=DeviceNameHere,sensor=T_LAB_01,subsystem=lab value=23.5,alarm_low=13,alarm_high=28 1643200124097
 
+### How to query data
+
+While Influx has a python driver, it's much easier to use the http interface. You can use `curl` from the command line or the `requests` library in python. Here's how to do it with curl:
+
+    $ curl "http://${host}:${port}/query?db=${db}&org=${org}" --header "Authorization: Token $INFLUX_TOKEN" --header "Accept: application/csv" --data-urlencode "q=${query}"
+
+If your database or organization names have fancy characters in them then use additional `--data-urlencode` arguments rather than direct url parameters. Querying from python:
+
+    import requests
+    import os
+
+    params = {
+        "db": <database name>,
+        "org": <organization name>,
+        "q": <query>
+    }
+    headers = {
+        "Authorization": f"Token {os.environ['INFLUX_TOKEN']}",
+        "Accept": "application/csv"
+    }
+
+    r = requests.get(f"http://{host}:{port}/query", params=params, headers=headers)
+    blob = r.content.decode()
+
+    for line in blob.split('\n'):
+        # the first line is headers
+        print(line)
+
+This will get you results in csv format, you can remove the `Accept` header to get json format instead, but I find csv easier to parse. Keep in mind that the timestamp you get back in csv format is in nanoseconds. Fill in the appropriate things for the `host`, `port`, `db`, and `org` fields. If your Influx access token is stored under a different environment variable then change that as well.
+
+#### The query
+
+There are usually two kinds of queries that you'll do. One is "give me the most recent value", the other is "give me the trend of this value over some time range". These queries look like this:
+
+    SELECT last(value) FROM <topic> WHERE sensor='<sensor>';
+
+Or
+
+    SELECT mean(value) FROM <topic> WHERE sensor='<sensor>' AND time > now()-5d GROUP BY time(10m) FILL(none);
+
+Some commentary on this is in order. First, replace `<topic>` and `<sensor>` with the topic and sensor name. Second, the single quotes around `<sensor`> are important. Don't use double quotes. Third, the `5d` and `10m` values represent how far into the past you want, and how fine a binning you want. Also, you can replace `mean` with `median` or `max`, etc, as is necessary. See [this page](https://docs.influxdata.com/influxdb/v1.8/query_language/explore-data/) for more examples.
