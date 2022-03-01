@@ -6,7 +6,7 @@ This database is used for storing configuration data (roughly 1 MB) and also log
 
 ### General setup
 
-You'll need one account with read-write permissions that Doberman will use. It's also a good idea to have an admin/root account for various maintenance-related tasks, but Doberman doesn't need to know about it. Export the connection info as an environment variable: `export DOBERMAN_MONGO_URI="mongodb://${username}:${password}@${host}:${port}/admin"` so Doberman knows how to connect.
+You'll need one account with read-write permissions that Doberman will use. It's also a good idea to have an admin/root account for various maintenance-related tasks, but Doberman doesn't need to know about it. Export the connection info as an environment variable: `export DOBERMAN_MONGO_URI="mongodb://${username}:${password}@${host}:${port}/admin"` so Doberman knows how to connect. There's also a database setup script in `scripts` that will create some of the things for you, so have a look at that as well.
 
 ### Subdivision
 
@@ -28,16 +28,16 @@ Each readout device needs one entry in this collection. Each entry should look l
         },
         "commands" : [
                 {
-                        "pattern" : "set setpoint <value>",
+                        "pattern" : "set setpoint [value]",
                         "example" : "set setpoint 182.1"
                 }
         ],
         "host" : "calliope",
-        "sensors" : {
-                "T_LAB_01" : "READ:tc1",
-                "T_LAB_02" : "READ:tc2",
-                "W_LAB_01" : "READ:heat1"
-        },
+        "sensors" : [
+                "T_LAB_01",
+                "T_LAB_02",
+                "W_LAB_01"
+        ],
     }
 
 What the fields mean:
@@ -47,7 +47,7 @@ What the fields mean:
 * `additional_params`: optional, any additional parameters for the plugin. These are loaded as attributes, so the plugin code can reference `self.key`.
 * `commands`: optional, a list of dictionaries that contain info about the commands this device accepts. Not used by Doberman, but is really useful for displaying on the website.
 * `host`: the hostname of the computer where the Doberman instance runs that reads this device out.
-* `sensors`: a dictionary of all the sensors this device has. The keys should be the names of the sensors, the values should be the commands that the device understands.
+* `sensors`: a list of all the sensors this device has. These should all correspond to entries in the `sensors` collection.
 Doberman will add a few extra fields for internal use but these are the minimum that must be specified.
 
 Index this collection on the `name` field.
@@ -69,7 +69,8 @@ Each sensor needs an entry in the `sensors` collection. Each entry should look l
         "alarm_level" : 0,
         "pipelines" : [ ],
         "device" : <device name>,
-        "value_xform": [0, 1]
+        "value_xform": [0, 1],
+        "readout_command": <command>
     }
 
 What the fields mean:
@@ -86,6 +87,7 @@ What the fields mean:
 * `pipelines`: a list of pipelines that require this sensor. Used by the website, not by Doberman.
 * `device`: the name of the readout device
 * `value_xform`: optional, you can have a polynomial tranformation applied to the raw number a sensor returns before it gets sent downstream. This is useful for converting from ADC units into physical quantities. Values are given in little-endian form, and the result is calculated by `sum(a_i*x**i for i, a_i in enumerate(value_xform))` so a value of `[0, 1]` means no change.
+* `readout_command`: what bit of text is passed to the corresponding Device to read this quantity out? Might be something like `read:ch1` or some such, see the hardware manual.
 
 See the [alarm page](Alarms) for more info about alarms and how they work. Index this collection on the `name` field. These values are regularly refreshed by things in Doberman that use them, so expect fairly prompt responses to changes.
 
@@ -134,8 +136,11 @@ The hypervisor is the Monitor responsible for making sure the system is running 
                 "status" : "send",
                 "address" : "user@host",
         },
-        "dispatch_port" : 8942,
-        "host" : "apollo"
+        "host" : "apollo",
+        "username": "doberman",
+        "global_dispatch": {
+                "hypervisor": ["apollo", 8942]
+        },
     }
 
 What the fields mean:
@@ -146,8 +151,8 @@ What the fields mean:
 * `status`: either `online` or `offline`
 * `path`: the directory where the `start_process.sh` script lives on your global network drive.
 * `remote_heartbeat`: who watches the watchmen? If your lab has a power cut there's a good chance that networking infrastructure goes down with it, and without this any alarms don't reach you. The hypervisor can either `send` or `receive` remote heartbeats from other Doberman installations. This is done by putting a timestamp into a file in the `/scratch` directory on the remote machine (ssh info specified in the `address` field, also optionally `port` if you don't use 22). If this timestamp is too old, an alarm is raised by the receiver that will hopefully reach you sooner rather than later.
-* `dispatch_port`: this is the port number the interprocess dispatcher listens on.
 * `host`: the hostname of the machine where the hypervisor runs.
+* `global_dispatch`: a dictionary of entries for the internal communication subsystem. You only need to specify the entry for the hypervisor as a `[hostname, port]` list, and the system will populate the rest as needed.
 
 ##### Alarm configuration
 
@@ -155,11 +160,15 @@ Global settings about alarms, like connection details and stuff.
 
     {
         "name" : "alarm",
-        "silence_duration" : 300,
+        "silence_duration" : [
+                3600,
+                900,
+                300
+        ],
         "escalation_config" : [
-                64800,
-                7200,
-                600
+                24,
+                8,
+                2
         ],
         "connection_details" : {
                 "email" : {
@@ -188,13 +197,46 @@ Global settings about alarms, like connection details and stuff.
 
 What the fields mean:
 * `name`: `alarm`
-* `silence_duration`: pipelines that generate alarms will automatically silence themselves (suppressing further alarms) for this many seconds, so you don't get spammed
-* `escalation_config`: how long an alarm stays at a given level (in seconds) before it's escalated.
+* `silence_duration`: pipelines that generate alarms will automatically silence themselves (suppressing further alarms) for this many seconds per level, so you don't get spammed
+* `escalation_config`: how long an alarm stays at a given level (in number of messages) before it's escalated.
 * `connection_details`: a dict with all the info the AlarmMonitor needs to send emails, SMS messages, and phone calls.
 
 See the [alarm page](Alarms) for more info about alarms.
 
-This collection doesn't really need indexing as there are only 3 entries.
+##### Doberview config
+
+If you want the best performance from the website, you'll need a document here with a few experiment-specific things.
+
+    {
+        "name": "doberview_config",
+        "subsystems": [
+              [
+                  "gas_system",
+                  "GS"
+              ],
+              [
+                  "inner_cryostat",
+                  "IC"
+              ],
+              ...
+        ],
+        "topics": [
+              "current",
+              "flow",
+              "pressure",
+              "status",
+              "temperature",
+              "voltage",
+              "weight"
+        ]
+    }
+
+What the fields mean:
+* `name`: `doberview_config`
+* `subsystems`: a list of `[name, abbreviation]` entries for each distinct subsystem you want the website to support. We recommend `snake_case` names but nothing should break if you `CamelCase` instead.
+* `topics`: a list of the specific kinds of values your system supports. Most are self-explanatory, `status` is a catch-all for integer quantities.
+
+This collection doesn't really need indexing as there are only very few entries.
 
 #### Alarm settings
 
