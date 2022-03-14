@@ -192,7 +192,40 @@ Global settings about alarms, like connection details and stuff.
                         "maxmessagelength" : 1500
                 }
 
-        }
+        },
+        "recipients": [
+            [
+                "shifters"
+            ],
+            [
+                "shifters"
+            ],
+            [
+                "shifters",
+                "experts"
+            ],
+            [
+                "everyone"
+            ]
+        ],
+        "protocols": [
+            [
+                "email"
+            ],
+            [
+                "email",
+                "sms"
+            ],
+            [
+                "email",
+                "sms",
+                "phone"
+            ],
+            [
+                "email",
+                "sms",
+                "phone"
+            ],
     }
 
 What the fields mean:
@@ -200,6 +233,9 @@ What the fields mean:
 * `silence_duration`: pipelines that generate alarms will automatically silence themselves (suppressing further alarms) for this many seconds per level, so you don't get spammed
 * `escalation_config`: how long an alarm stays at a given level (in number of messages) before it's escalated.
 * `connection_details`: a dict with all the info the AlarmMonitor needs to send emails, SMS messages, and phone calls.
+* `recipients`: an array that defines who gets messages in case of an alarm for a given level (base level + escalation). Allowed values are `shifters`, `experts`, and `everyone`.
+* `protocols`: an array that defines how recipients are contacted for a given level (base level + escalation). Allowed values are `email`, `sms`, and `phone`. 
+
 
 See the [alarm page](Alarms) for more info about alarms.
 
