@@ -344,7 +344,7 @@ The `contacts` collection contains contact information that Doberman will use to
         "expert": true
     }
 
-The fields should mostly be self-explanatory. `name` could be the first name and last initial, or anything that's unique. If too many people have too similar names, complain to their parents about their lack of creativity. `on_shift` and `expert` are boolean fields that determine whether a person belongs to one of these recipients groups (see [here](Alarm configuration)).
+The fields should mostly be self-explanatory. `name` could be the first name and last initial, or anything that's unique. If too many people have too similar names, complain to their parents about their lack of creativity. `on_shift` and `expert` are boolean fields that determine whether a person belongs to one of these recipients groups (see [here](##### Alarm configuration)).
 
 #### Shifts
 
