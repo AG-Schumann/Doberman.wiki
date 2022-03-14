@@ -274,21 +274,6 @@ What the fields mean:
 
 This collection doesn't really need indexing as there are only very few entries.
 
-#### Alarm settings
-
-Doberman will attempt to send alarms in different ways depending on how severe the alarm is. The `alarm_config` collection determines this. Entries look like this:
-
-    {
-        "level" : 0,
-        "protocols" : [
-                "email"
-        ]
-    }
-
-What the fields mean:
-* `level`: the alarm level
-* `protocols`: a list of ways that Doberman will distribute alarm messages at this severity. Currently Doberman knows how to work with `email`, `sms`, and `phone`.
-
 #### Pipelines
 
 Pipelines are sufficiently complicated they get their own page [here](Pipelines).
@@ -352,12 +337,14 @@ The `contacts` collection contains contact information that Doberman will use to
         "name": <unique name>,
         "sms": <mobile number>,
         "email": <email address>,
-        "status": 0,
+        "phone": <phone number>,
         "first_name": <first_name>,
-        "last_name": <last_name>
+        "last_name": <last_name>,
+        "on_shift": false,
+        "expert": true
     }
 
-The fields should mostly be self-explanatory. `name` could be the first name and last initial, or anything that's unique. If too many people have too similar names, complain to their parents about their lack of creativity. `status` is either 0 if this person should not be contacted or 1 if they should.
+The fields should mostly be self-explanatory. `name` could be the first name and last initial, or anything that's unique. If too many people have too similar names, complain to their parents about their lack of creativity. `on_shift` and `expert` are boolean fields that determine whether a person belongs to one of these recipients groups (see [here](Alarm configuration)).
 
 #### Shifts
 
