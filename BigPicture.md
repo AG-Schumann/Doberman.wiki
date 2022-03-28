@@ -114,7 +114,7 @@ It's a directed graph based around Node classes.
 Node subclass into various things to specialize their behavior.
 I don't think the code is complicated per se, it's just checking boxes.
 There's a dedicated page to Pipelines on this wiki, so read that for how things work.
-This provided the framework needed correlate values from different sensors, for instance if you have a load cell with a gas bottle hanging from it, and this bottle sometimes get frozen in, you can correct the reading of the load cell based on the expected buoyant force calculated from a level meter.
+This provided the framework needed correlate values from different sensors, for instance if you have a load cell with a gas bottle hanging from it, and this bottle sometimes gets submerged in nitrogen, you can correct the reading of the load cell based on the expected buoyant force calculated from a level meter.
 
 Alarm generation also got moved into Pipelines for the same reason.
 It's much easier to generate alarms based on correlations between different values.
