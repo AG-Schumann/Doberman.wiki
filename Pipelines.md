@@ -266,7 +266,7 @@ This node performs some polynomial transformation of its input.
 ### InfluxSinkNode
 
 This node writes a value back to Influx. The sensor name will be the `output_var` and the value will be the `input_var`.
-You must specify `output_var` as a valid Sensor name, and the corresponding sensor document will determine the organizational parameters.
+You must specify `output_var` as a valid (**=existing!!!**) Sensor name, and the corresponding sensor document will determine the organizational parameters.
 
 #### Construction options:
 
