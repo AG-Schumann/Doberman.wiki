@@ -81,7 +81,8 @@ All nodes are required to specify a `type` and a `name`, most need an `input_var
         {
             "name": "merge",
             "type": "MergeNode",
-            "upstream": ["lowpass_filter", "source_sp"]
+            "upstream": ["lowpass_filter", "source_sp"],
+            "input_var": "",
         },
         {
             "name": "eval_error",
@@ -109,7 +110,7 @@ Important things:
 * The quotes in the operation of the EvalNode are important. Use single quotes inside the string, as shown above.
 * `upstream` must be a list, even if there's only one node, and it references the names of other nodes. If you don't specify unique names for nodes in a pipeline, expect things to behave strangely.
 * Things specified in the pipeline field can't be changed without restarting the pipeline.
-* The lowpass filter could be downstream of the merge node without affecting the overall behavior.
+* The filter could be downstream of the merge node without affecting the overall behavior.
 
 Many nodes also take "runtime" parameters that are updated before every cycle of the pipeline. For a full description see below. The nodes here take the following options:
 
@@ -131,6 +132,7 @@ Many nodes also take "runtime" parameters that are updated before every cycle of
 
 Again, the names of nodes need to match.
 Options in the `general` field are issued to all nodes.
+Do not specify `length` here.
 
 Finally, the pipeline needs a name
 
@@ -168,15 +170,15 @@ All together, the config looks like this. Note that fields automatically added b
                 "output_var": "temp_sp"
             },
             {
-                "name": "lowpass_filter",
-                "type": "LowPassFilter",
+                "name": "filter",
+                "type": "MedianFilter",
                 "input_var": "temp_bot",
                 "upstream": ["source_temp"]
             },
             {
                 "name": "merge",
                 "type": "MergeNode",
-                "upstream": ["lowpass_filter", "source_sp"]
+                "upstream": ["filter", "source_sp"]
             },
             {
                 "name": "eval_error",
@@ -210,8 +212,11 @@ Construction fields:
 
 * `type`: the type of node (probably listed on this page)
 * `upstream`: a list of names of upstream nodes, required for everything except SourceNodes
-* `input_var`: the name (ie, Doberman sensor name, or `output_var` of something further up the graph) of the input variable this node expects. Required for everything except MergeNodes, will be a list of such quantities for EvalNodes. Not all nodes will actually use this field but it must be specified (blank is ok in these cases).
+* `input_var`: the name (ie, Doberman sensor name, or `output_var` of something further up the graph) of the input variable this node expects. MergeNodes ignore this field, EvalNodes require a list of such quantities. Not all nodes will actually use this field but it must be specified (blank is ok in these cases).
 * (Optional) `output_var`: the name of the output variable. Defaults to `input_var`
+
+Config fields:
+Do not specify `length` as a config value at the highest scope (ie, `node_config.general`). Things will behave in unexpected ways. This field must be specified only for specific nodes. Different types of node will do different things with this value.
 
 ### InfluxSourceNode
 
@@ -221,7 +226,7 @@ This node pulls the most recent value from Influx.
 
 None
 
-### LowPassFilter
+### MedianFilter
 This node filters its input by taking the median of its buffer.
 
 #### Config options:
@@ -236,7 +241,7 @@ This node merges streams originating from different SourceNodes. You can use the
 
 #### Config options:
 
-None
+None. Do not allow a `length` field to be passed to this node (most probably by specifying `length` in `node_config.general`).
 
 ### IntegralNode
 
