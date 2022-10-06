@@ -326,7 +326,7 @@ This covers things like the valve control nodes and anything else wishing to aff
 
 Additional arguments determined by the child class.
 
-### DigitalControl
+### DigitalControlNode
 This node controls a binary output, probably a solenoid valve, but could be a pump or other thing that has a binary operational states. Requires two eval nodes upstream that output booleans named `condition_a` and `condition_b`. When one of these is met, the corresponding value set in the config is output.
 
 #### Construction options:
