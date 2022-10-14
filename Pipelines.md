@@ -171,7 +171,7 @@ All together, the config looks like this. Note that fields automatically added b
             },
             {
                 "name": "filter",
-                "type": "MedianFilter",
+                "type": "MedianFilterNode",
                 "input_var": "temp_bot",
                 "upstream": ["source_temp"]
             },
@@ -226,7 +226,7 @@ This node pulls the most recent value from Influx.
 
 None
 
-### MedianFilter
+### MedianFilterNode
 This node filters its input by taking the median of its buffer.
 
 #### Config options:
