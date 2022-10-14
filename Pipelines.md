@@ -338,7 +338,7 @@ See 'Generic Control Nodes'
 * `output_a`: the output value if `condition_a` is true. Default 1, can be anything that the `control_target` understands.
 * `output_b`: same for `condition_b`
 
-### AnalogControl
+### AnalogControlNode
 This node controls an analog output like a setpoint or something.
 
 #### Construction options
@@ -350,6 +350,15 @@ See 'Generic Control Nodes'
 
 * `min_output`: the minimum value the output should take. Don't specify to disable.
 * `max_output`: the maximum value the output should take. Don't specify to disable.
+
+### PipelineControlNode
+This node controls another pipeline based on the value of input variables.
+
+#### Construction options
+
+* `actions`: a dictionary of {input_var: actions_if_true}, where actions_if_true is a list of actions to be carried out if input_var evaluates to True. Each item in the list should be a (command, target) pair, where target is the name of the pipeline to which comand is sent.
+* Unlike other control pipelines, `control_value` and `control_target` are not required.
+
 
 ## Disjoint pipelines
 
