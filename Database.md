@@ -18,7 +18,6 @@ Each readout device needs one entry in this collection. Each entry should look l
 
     {
         "name" : <device name here>,
-        "status" : "offline",
         "address" : {
                 "ip" : "192.168.131.22",
                 "port" : 5000
@@ -42,7 +41,6 @@ Each readout device needs one entry in this collection. Each entry should look l
 
 What the fields mean:
 * `name`: a unique name for this device. If you have multiple identical devices, append numbers. Doberman knows that both `iseries1` and `iseries2` use the `iseries` plugin.
-* `status`: either `online` or `offline`. The current status of the readout.
 * `address`: how Doberman should connect to this device. Plugins inheriting from `Doberman.LANDevice` must specify `ip` and `port` fields, plugins inheriting from `Doberman.SerialDevice` must specify `tty` and `baud` fields. Plugins inheriting from other base classes don't need to specify anything, so the field can be left empty (it must exist, though)
 * `additional_params`: optional, any additional parameters for the plugin. These are loaded as attributes, so the plugin code can reference `self.key`.
 * `commands`: optional, a list of dictionaries that contain info about the commands this device accepts. Not used by Doberman, but is really useful for displaying on the website.
