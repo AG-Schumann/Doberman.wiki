@@ -327,7 +327,7 @@ This covers things like the valve control nodes and anything else wishing to aff
 Additional arguments determined by the child class.
 
 ### DigitalControlNode
-This node controls a binary output, probably a solenoid valve, but could be a pump or other thing that has a binary operational states. Requires two eval nodes upstream that output booleans named `condition_a` and `condition_b`. When one of these is met, the corresponding value set in the config is output.
+This node controls a binary output, probably a solenoid valve, but could be a pump or other thing that has a binary operational states. The input can be either a single variable (which causes the output to be set to 1 if it evaluates to True, and 0 if to False) or two variables (one for setting output to 1, one for setting ouput to 0, if both are false the output is left untouched).
 
 #### Construction options:
 
@@ -335,8 +335,9 @@ See 'Generic Control Nodes'
 
 #### Config options:
 
-* `output_a`: the output value if `condition_a` is true. Default 1, can be anything that the `control_target` understands.
-* `output_b`: same for `condition_b`
+* `one_input`: If 1 (or evaluates True), expect a single input variable which defines the output (True: 1, False: 0). If 0 (or evaluates False), two input variables are needed. One decides when the output goes on, one when it goes off. If both input variables are False, the output is left unchanged.
+* `input_var`: Either the name of a single input variable from higher up the pipeline (if one_input = 1) or a list of two input variables (if one_input = 0)
+
 
 ### AnalogControlNode
 This node controls an analog output like a setpoint or something.
