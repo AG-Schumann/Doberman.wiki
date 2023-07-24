@@ -173,10 +173,12 @@ The hypervisor is the Monitor responsible for making sure the system is running 
         "restart_timeout" : 300,
         "status" : "offline",
         "path" : "/global/software/doberman/scripts",
-        "remote_heartbeat" : {
-                "status" : "send",
-                "address" : "user@host",
-        },
+        "remote_heartbeat" : [
+                {"address" : "user@host",
+                 "port" : 1234,
+                 "directory": "/global"
+                },
+                ]
         "host" : "apollo",
         "username": "doberman",
     }
@@ -188,7 +190,9 @@ What the fields mean:
 * `restart_timeout`: how often (in seconds) the hypervisor can restart crashing or otherwise non-responsive device readouts.
 * `status`: either `online` or `offline`
 * `path`: the directory where the `start_process.sh` script lives on your global network drive.
-* `remote_heartbeat`: who watches the watchmen? If your lab has a power cut there's a good chance that networking infrastructure goes down with it, and without this any alarms don't reach you. The hypervisor can either `send` or `receive` remote heartbeats from other Doberman installations. This is done by putting a timestamp into a file in the `/scratch` directory on the remote machine (ssh info specified in the `address` field, also optionally `port` if you don't use 22). If this timestamp is too old, an alarm is raised by the receiver that will hopefully reach you sooner rather than later.
+* `remote_heartbeat`: who watches the watchmen? If your lab has a power cut there's a good chance that networking infrastructure goes down with it, and without this any alarms don't reach you. The hypervisor will send remote heartbeats to all of the machines in this list. This is done by putting a timestamp and the phone numbers of the current shifters into a file called `remote_hb_<experiment_name>` in the given `directory` (defaults to `/scratch` if not defined) on the remote machined accessed via ssh `address`:`port` (`port` defaults to `22` if not defined). See REF on how to check remote heartbeats.
+
+The hypervisor can either `send` or `receive` remote heartbeats from other Doberman installations. This is done by putting a timestamp into a file in the `/scratch` directory on the remote machine (ssh info specified in the `address` field, also optionally `port` if you don't use 22). If this timestamp is too old, an alarm is raised by the receiver that will hopefully reach you sooner rather than later.
 * `host`: the hostname of the machine where the hypervisor runs.
 
 ##### Alarm configuration
