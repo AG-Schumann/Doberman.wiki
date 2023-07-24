@@ -181,6 +181,13 @@ The hypervisor is the Monitor responsible for making sure the system is running 
                 ]
         "host" : "apollo",
         "username": "doberman",
+        "startup_sequence": {apollo: [],
+                             calliope: [ '[ -e /global/software ] || mount /global' ],
+                             ...},
+        "comms": {
+            "data": {"send": 8904, "recv": 8905},
+            "command": {"send": 8906, "recv": 8907}
+        }
     }
 
 What the fields mean:
@@ -191,9 +198,11 @@ What the fields mean:
 * `status`: either `online` or `offline`
 * `path`: the directory where the `start_process.sh` script lives on your global network drive.
 * `remote_heartbeat`: who watches the watchmen? If your lab has a power cut there's a good chance that networking infrastructure goes down with it, and without this any alarms don't reach you. The hypervisor will send remote heartbeats to all of the machines in this list. This is done by putting a timestamp and the phone numbers of the current shifters into a file called `remote_hb_<experiment_name>` in the given `directory` (defaults to `/scratch` if not defined) on the remote machined accessed via ssh `address`:`port` (`port` defaults to `22` if not defined). See REF on how to check remote heartbeats.
-
-The hypervisor can either `send` or `receive` remote heartbeats from other Doberman installations. This is done by putting a timestamp into a file in the `/scratch` directory on the remote machine (ssh info specified in the `address` field, also optionally `port` if you don't use 22). If this timestamp is too old, an alarm is raised by the receiver that will hopefully reach you sooner rather than later.
 * `host`: the hostname of the machine where the hypervisor runs.
+* `username`: linux username on this and all other machines (see [user management](https://github.com/AG-Schumann/Doberman/wiki#user-management))
+* `startup_sequence`: These things will be executed locally or via ssh on the given devices when you start the hypervisor (e.g. make sure a directory is properly mounted) 
+* `comms`: You'll need to define four ports here that will be used for all communication between monitors. You can pretty much use anything you want here, just make sure these ports aren't use by someone else.
+
 
 ##### Alarm configuration
 
