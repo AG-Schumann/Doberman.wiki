@@ -179,9 +179,6 @@ The hypervisor is the Monitor responsible for making sure the system is running 
         },
         "host" : "apollo",
         "username": "doberman",
-        "global_dispatch": {
-                "hypervisor": ["apollo", 8942]
-        },
     }
 
 What the fields mean:
@@ -193,7 +190,6 @@ What the fields mean:
 * `path`: the directory where the `start_process.sh` script lives on your global network drive.
 * `remote_heartbeat`: who watches the watchmen? If your lab has a power cut there's a good chance that networking infrastructure goes down with it, and without this any alarms don't reach you. The hypervisor can either `send` or `receive` remote heartbeats from other Doberman installations. This is done by putting a timestamp into a file in the `/scratch` directory on the remote machine (ssh info specified in the `address` field, also optionally `port` if you don't use 22). If this timestamp is too old, an alarm is raised by the receiver that will hopefully reach you sooner rather than later.
 * `host`: the hostname of the machine where the hypervisor runs.
-* `global_dispatch`: a dictionary of entries for the internal communication subsystem. You only need to specify the entry for the hypervisor as a `[hostname, port]` list, and the system will populate the rest as needed.
 
 ##### Alarm configuration
 
