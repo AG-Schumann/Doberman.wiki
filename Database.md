@@ -87,6 +87,31 @@ What the fields mean:
 * `value_xform`: optional, you can have a polynomial tranformation applied to the raw number a sensor returns before it gets sent downstream. This is useful for converting from ADC units into physical quantities. Values are given in little-endian form, and the result is calculated by `sum(a_i*x**i for i, a_i in enumerate(value_xform))` so a value of `[0, 1]` means no change.
 * `readout_command`: what bit of text is passed to the corresponding Device to read this quantity out? Might be something like `read:ch1` or some such, see the hardware manual.
 
+Here is another example where the sensor produces integer values and uses a corresponding integer alarm: 
+
+    {
+        "name" : "S_LAB_01",
+        "description" : "Oxygen level",
+        "units" : "",
+        "status" : "online",
+        "topic" : "status",
+        "subsystem" : "lab",
+        "readout_interval" : 1,
+        "alarm_recurrence" : 3,
+        "alarm_level" : 2,
+        "pipelines" : [ ],
+        "device" : <device name>,
+        "value_xform": [0, 1],
+        "readout_command": <command>,
+        "is_int": 1,
+        "alarm_values": {"1": "The oxygen level is low, flashing light is on", 
+                         "2": "The oxygen level is low, siren is on"}
+    }
+
+* `is_int`: Add this field to a sensor when it produces integer values. Note that you should only set `is_int` when it is an integer sensor (i.e. don't do something like `is_int: False` in your float sensors). This will be used to create the right type of alarm on the website and to decide in which format the values are stored in InfluxDB. Note that changing this variable after the first entries are written to Influx is not possible without removing the old values from InfluxDB so make sure you correctly set this before starting you sensor. 
+* `alarm_values`: a dictionary containing the integers that shall trigger an alarm (doesn't matter if they are ints or strings as in the example above) and the corresponding alarm messages.
+
+
 See the [alarm page](Alarms) for more info about alarms and how they work. Index this collection on the `name` field. These values are regularly refreshed by things in Doberman that use them, so expect fairly prompt responses to changes.
 
 #### Experiment configuration
