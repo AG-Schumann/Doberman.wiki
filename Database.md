@@ -113,14 +113,14 @@ Here is another example where the sensor produces integer values and uses a corr
 
 Some sensor will not read a single quantity but a whole list of quantities (e.g. a levelmeter box with six inputs returns an array of those six values given a single `readout_command`). This is realised through the `MultiSensor` class. To configure a `MultiSensor` in the Database, you need to add the following fields:
 
- {
+    {
         "name" : "L_XS_01",
         "description" : "N2 levelmeter 1",
         ...,
         "multi_sensor": ["L_XS_01", "L_XS_02", "L_XS_03", "L_XS_04", "L_XS_05", "L_XS_06"],
 
     }
- {
+    {
         "name" : "L_XS_02",
         "description" : "N2 levelmeter 2",
         ...,
