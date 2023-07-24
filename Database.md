@@ -111,6 +111,24 @@ Here is another example where the sensor produces integer values and uses a corr
 * `is_int`: Add this field to a sensor when it produces integer values. Note that you should only set `is_int` when it is an integer sensor (i.e. don't do something like `is_int: False` in your float sensors). This will be used to create the right type of alarm on the website and to decide in which format the values are stored in InfluxDB. Note that changing this variable after the first entries are written to Influx is not possible without removing the old values from InfluxDB so make sure you correctly set this before starting you sensor. 
 * `alarm_values`: a dictionary containing the integers that shall trigger an alarm (doesn't matter if they are ints or strings as in the example above) and the corresponding alarm messages.
 
+Some sensor will not read a single quantity but a whole list of quantities (e.g. a levelmeter box with six inputs returns an array of those six values given a single `readout_command`). This is realised through the `MultiSensor` class. To configure a `MultiSensor` in the Database, you need to add the following fields:
+
+ {
+        "name" : "L_XS_01",
+        "description" : "N2 levelmeter 1",
+        ...,
+        "multi_sensor": ["L_XS_01", "L_XS_02", "L_XS_03", "L_XS_04", "L_XS_05", "L_XS_06"],
+
+    }
+ {
+        "name" : "L_XS_02",
+        "description" : "N2 levelmeter 2",
+        ...,
+        "multi_sensor": "L_XS_01",
+
+    }
+
+* multi_sensor: A list for the primary sensor containing all sub-sensors. The name of the primary sensor for all other. Note that `readout_interval`, `readout_command`, and `status` of all sub-sensors except the primary one will be ignored.
 
 See the [alarm page](Alarms) for more info about alarms and how they work. Index this collection on the `name` field. These values are regularly refreshed by things in Doberman that use them, so expect fairly prompt responses to changes.
 
