@@ -289,29 +289,6 @@ Each computer where Doberman will run needs to have an entry in the `hosts` coll
 
 `name` is the hostname and `plugin_dir` is a list of directories where the plugin codes can be found. You can add an index on the `name` field but this collection gets very little traffic.
 
-#### Logged alarms
-
-Whenever an alarm gets logged, an entry gets created in the `logged_alarms` collection. Each entry looks like this:
-
-    {
-        "msg": "The alarm message here that hopefully includes useful information",
-        "acknowledged": 0,
-        "pipeline": <pipeline name>,
-        "hash" <hex string>,
-        "level": 1,
-        "escalation": 1
-    }
-
-What the fields mean:
-* `msg`: the text of the alarm probably saying how some quantity is outside of the specified limits
-* `acknowledged`: 0 if the alarm hasn't been distributed yet, or a Date if it has.
-* `pipeline`: which pipeline generated this alarm
-* `hash`: a 16-digit hex string that uniquely represents the alarm state
-* `level`: the base level of the alarm
-* `escalation`: the current escalation level
-
-Index the `acknowledged` field on this collection. See the [alarm page](Alarms) for more about alarms.
-
 #### Logs
 
 It's useful to push some log messages to the database, and the go into the `log_messages` collection. An entry probably looks like this:
@@ -343,22 +320,6 @@ The `contacts` collection contains contact information that Doberman will use to
     }
 
 The fields should mostly be self-explanatory. `name` could be the first name and last initial, or anything that's unique. If too many people have too similar names, complain to their parents about their lack of creativity. `on_shift` and `expert` are boolean fields that determine whether a person belongs to one of these recipients groups (see [alarm configuration](https://github.com/AG-Schumann/Doberman/wiki/Database#alarm-configuration)).
-
-#### Shifts
-
-When Doberman wants to send alarm messages it first figures out who to send the messages to. This it does by looking at who is currently on shift, as determined by the `shifts` collection, and contacting these people. Entries look like this:
-
-    {
-        "start": <Date>,
-        "end": <Date>,
-        "key": "YYYY-MM-DD",
-        "shifters": [
-            "shifter1",
-            "shifter2"
-        ]
-    }
-
-Again, the fields should be self-explanatory. The entries in the `shifters` field should match the `name` fields in the `contacts` collection. Put an index on the `start` and `end` fields.
 
 ## InfluxDB
 
