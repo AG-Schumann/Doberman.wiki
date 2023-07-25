@@ -266,7 +266,7 @@ This node performs some polynomial transformation of its input.
 
 * `transform`: a polynomial transform by which to multiply the integral in the form `sum(a_i*x**i)`, where `x` is the input value and `a_i` are the polynomial coefficients. `[0,1]` gives the unchanged value, keep adding more terms for a higher-order polynomial. Little-endian ordering (ie, first term is the constant, second term is the linear coefficient, third quadratic, etc). Technically optional, but kinda pointless otherwise
 
-###InfluxSinkNode
+### InfluxSinkNode
 
 This node writes a value back to Influx. The sensor name will be the `output_var` and the value will be the `input_var`.
 You must specify `output_var` as a valid (**=existing!!!**) Sensor name, and the corresponding sensor document will determine the organisational parameters.
