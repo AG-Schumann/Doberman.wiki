@@ -50,12 +50,8 @@ A return value of `None` indicates that the command was not understood, and no a
 
 We recommend a git repo containing all your drivers.
 We made the decision to version-control these separately from the Doberman core for maintainability reasons.
-You'll need to deploy this repo somewhere, and specify the path in the host configuration (see the "host" section in the [database page](Database#hosts)
+You'll need to deploy this repo somewhere, and specify the path in the host configuration (see the "host" section in the [database page](Database#hosts) )
 
-
-
-
-0.
 
 ## Database entry
 
