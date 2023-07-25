@@ -307,7 +307,21 @@ This node does a simple alarm calculation, based on `low <= val <= high`
 
 None
 
+### IntegerAlarmNode
 
+This node does checks whether an integer value is equal to one of the defined `alarm_values`.
+
+**Config options:**
+
+None
+
+### BitmaskIntegerAlarmNode
+
+Sometimes a states is given as a byte where each bit stands for a different status (e.g. 6 = 110 -> status 0 is OFF, status 1 and status 2 are ON).
+
+**Config options:**
+
+None
 
 ### EvalNode
 
