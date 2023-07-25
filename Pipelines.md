@@ -220,6 +220,10 @@ Do not specify `length` as a config value at the highest scope (ie, `node_config
 
 This node pulls the most recent value from Influx.
 
+**Construction options:**
+
+* `strict_length`: is the node allowed to run without a full buffer (defaults to False if not set)
+
 **Config options:**
 
 None
@@ -245,14 +249,23 @@ None. Do not allow a `length` field to be passed to this node (most probably by 
 
 This node calculates the average of its input buffer using the trapezoid rule. The result is scaled to the time interval present in the data.
 
+**Construction options:**
+
+* `strict_length`: is the node allowed to run without a full buffer (defaults to False if not set)
+
 **Config options:**
 
 * `length`: how many values the buffer should contain (not time, you'll need to do the math yourself). Don't set it to 1 or it will crash
 * `t_offset`: how many of the most recent values do you skip? Useful for effecting a delayed response.
 
-### DifferentialNode
+### DerivativeNode
 
 This node calculates the derivative of its input buffer via a least-squares fit.
+
+**Construction options:**
+
+* `strict_length`: is the node allowed to run without a full buffer (defaults to False if not set)
+
 
 **Config options:**
 
