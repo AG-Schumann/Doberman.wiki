@@ -1,5 +1,3 @@
-# The Big Picture
-
 Or, a commentary on the history and current principles underpinning Doberman.
 This page will be most useful if you're looking to do serious development or just want to know why things are they way they are.
 
