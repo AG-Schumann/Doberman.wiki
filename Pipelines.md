@@ -220,16 +220,16 @@ Do not specify `length` as a config value at the highest scope (ie, `node_config
 
 This node pulls the most recent value from Influx.
 
-**Construction options:**
-
-* `strict_length`: is the node allowed to run without a full buffer (defaults to False if not set)
-
 **Config options:**
 
 None
 
 ### MedianFilterNode
 This node filters its input by taking the median of its buffer.
+
+**Construction options:**
+
+* `strict_length`: is the node allowed to run without a full buffer (defaults to False if not set)
 
 **Config options:**
 
