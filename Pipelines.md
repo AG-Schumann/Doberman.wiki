@@ -1,5 +1,3 @@
-# Pipelines
-
 ## Brief
 
 Pipelines are a framework to allow for complex processing tasks to be done on the data.
