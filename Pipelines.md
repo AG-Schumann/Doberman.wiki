@@ -204,14 +204,14 @@ Note that the PIDControl node doesn't exist as of writing, but I hope it's other
 Nodes take some options during construction and others during runtime. Construction options must be specified in the `pipeline` field, runtime or config options in the `node_config` field.
 
 ### Common options
-Construction fields:
 
+**Construction options:**
 * `type`: the type of node (probably listed on this page)
 * `upstream`: a list of names of upstream nodes, required for everything except SourceNodes
 * `input_var`: the name (ie, Doberman sensor name, or `output_var` of something further up the graph) of the input variable this node expects. MergeNodes ignore this field, EvalNodes require a list of such quantities. Not all nodes will actually use this field but it must be specified (blank is ok in these cases).
 * (Optional) `output_var`: the name of the output variable. Defaults to `input_var`
 
-Config fields:
+**Config options:**
 Do not specify `length` as a config value at the highest scope (ie, `node_config.general`). Things will behave in unexpected ways. This field must be specified only for specific nodes. Different types of node will do different things with this value.
 
 ### InfluxSourceNode
