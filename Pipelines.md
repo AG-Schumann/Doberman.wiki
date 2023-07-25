@@ -199,8 +199,6 @@ All together, the config looks like this. Note that fields automatically added b
 
 Note that the PIDControl node doesn't exist as of writing, but I hope it's otherwise clear.
 
-## Pipeline reference
-
 ## Node options
 
 Nodes take some options during construction and others during runtime. Construction options must be specified in the `pipeline` field, runtime or config options in the `node_config` field.
@@ -220,24 +218,24 @@ Do not specify `length` as a config value at the highest scope (ie, `node_config
 
 This node pulls the most recent value from Influx.
 
-#### Config options:
+**Config options:**
 
 None
 
 ### MedianFilterNode
 This node filters its input by taking the median of its buffer.
 
-#### Config options:
+**Config options:**
 
 * `length`: The median of this number of values will be propagated downstream. If an even number is specified, the average of the two numbers adjacent to the middle is used.
 
 ### MergeNode
 This node merges streams originating from different SourceNodes. You can use them whenever, but they are required when you have multiple SourceNodes otherwise the timestamps will go wonky.
 
-#### Construction options:
+**Construction options:**
 * `merge_how`: how do you want timestamps (and other common fields) to be merged? Options are `avg min max newest oldest`. Default is `avg`.
 
-#### Config options:
+**Config options:**
 
 None. Do not allow a `length` field to be passed to this node (most probably by specifying `length` in `node_config.general`).
 
@@ -245,7 +243,7 @@ None. Do not allow a `length` field to be passed to this node (most probably by 
 
 This node calculates the average of its input buffer using the trapezoid rule. The result is scaled to the time interval present in the data.
 
-#### Config options:
+**Config options:**
 
 * `length`: how many values the buffer should contain (not time, you'll need to do the math yourself). Don't set it to 1 or it will crash
 * `t_offset`: how many of the most recent values do you skip? Useful for effecting a delayed response.
@@ -254,7 +252,7 @@ This node calculates the average of its input buffer using the trapezoid rule. T
 
 This node calculates the derivative of its input buffer via a least-squares fit.
 
-#### Config options:
+**Config options:**
 
 * `length`: how many items the buffer should contain. Don't set this to 1 or it will crash.
 
@@ -262,20 +260,20 @@ This node calculates the derivative of its input buffer via a least-squares fit.
 
 This node performs some polynomial transformation of its input.
 
-#### Config options:
+**Config options:**
 
 * `transform`: a polynomial transform by which to multiply the integral in the form `sum(a_i*x**i)`, where `x` is the input value and `a_i` are the polynomial coefficients. `[0,1]` gives the unchanged value, keep adding more terms for a higher-order polynomial. Little-endian ordering (ie, first term is the constant, second term is the linear coefficient, third quadratic, etc). Technically optional, but kinda pointless otherwise
 
-### InfluxSinkNode
+###InfluxSinkNode
 
 This node writes a value back to Influx. The sensor name will be the `output_var` and the value will be the `input_var`.
-You must specify `output_var` as a valid (**=existing!!!**) Sensor name, and the corresponding sensor document will determine the organizational parameters.
+You must specify `output_var` as a valid (**=existing!!!**) Sensor name, and the corresponding sensor document will determine the organisational parameters.
 
-#### Construction options:
+**Construction options:**
 
 None
 
-#### Config options:
+**Config options:**
 
 None
 
@@ -283,7 +281,7 @@ None
 
 This node does a simple alarm calculation, based on `low <= val <= high`
 
-#### Config options:
+**Config options:**
 
 None
 
@@ -291,7 +289,7 @@ None
 
 These nodes throw an error if a value shows up later than it's supposed to. While the `DeviceRespondingInfluxNode` queries the database for new values, the `DeviceRespondingSyncNode` gets them directly from the device through the internal communication system.
 
-#### Config options:
+**Config options:**
 
 None
 
@@ -299,13 +297,13 @@ None
 
 This node executes a user-specified operation. Input values are collected into a dict named `v` and config values into a dict named `c`, so the operation can access them. For instance, `v['input_var1'] + 0.3*math.sin(v['input_var2'] + c['offset'])` is a valid two-input operation. The math library is available.
 
-#### Construction options:
+**Construction options:**
 
 * `operation`: the mathematical operation you want performed. For reasons, it'll work best if you use single quotes inside the string.
 * `input_var`: this needs to be a list of names of `output_var` quantities from further up the processing chain
 * `output_var`: if you don't include this expect crashes
 
-#### Config options:
+**Config options:**
 
 * `c`: a dict of constants to be used in your operation.
 
@@ -313,12 +311,12 @@ This node executes a user-specified operation. Input values are collected into a
 
 This covers things like the valve control nodes and anything else wishing to affect a change in the system.
 
-#### Construction options:
+**Construction options:**
 
 * `control_target`: the name of the sensor that handles thing that needs to be controlled, eg `revpi1`
 * `control_value`: the name of the quantity that is being controlled, for instance `fast_cooling_valve`
 
-#### Config arguments:
+**Config options:**
 
 * `default_output`: What should this node do if something goes wrong during pipeline operation? The value of this field (if present) will be used as an output, so you can have valves close etc when things go awry. If not specified, disable this feature.
 
@@ -327,11 +325,11 @@ Additional arguments determined by the child class.
 ### DigitalControlNode
 This node controls a binary output, probably a solenoid valve, but could be a pump or other thing that has a binary operational states. The input can be either a single variable (which causes the output to be set to 1 if it evaluates to True, and 0 if to False) or two variables (one for setting output to 1, one for setting ouput to 0, if both are false the output is left untouched).
 
-#### Construction options:
+**Construction options:**
 
 See 'Generic Control Nodes'
 
-#### Config options:
+**Config options:**
 
 * `one_input`: If 1 (or evaluates True), expect a single input variable which defines the output (True: 1, False: 0). If 0 (or evaluates False), two input variables are needed. One decides when the output goes on, one when it goes off. If both input variables are False, the output is left unchanged.
 * `input_var`: Either the name of a single input variable from higher up the pipeline (if one_input = 1) or a list of two input variables (if one_input = 0)
@@ -340,12 +338,12 @@ See 'Generic Control Nodes'
 ### AnalogControlNode
 This node controls an analog output like a setpoint or something.
 
-#### Construction options
+**Construction options:**
 
 See 'Generic Control Nodes'
 
 
-#### Config options
+**Config options:**
 
 * `min_output`: the minimum value the output should take. Don't specify to disable.
 * `max_output`: the maximum value the output should take. Don't specify to disable.
@@ -353,7 +351,7 @@ See 'Generic Control Nodes'
 ### PipelineControlNode
 This node controls another pipeline based on the value of input variables.
 
-#### Construction options
+**Construction options:**
 
 * `actions`: a dictionary of {input_var: actions_if_true}, where actions_if_true is a list of actions to be carried out if input_var evaluates to True. Each item in the list should be a (command, target) pair, where target is the name of the pipeline to which comand is sent.
 * Unlike other control pipelines, `control_value` and `control_target` are not required.
