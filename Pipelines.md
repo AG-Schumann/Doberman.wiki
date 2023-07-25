@@ -9,11 +9,9 @@ Basically almost any complex automatable task that relies on the freshest of dat
 
 ## Usage
 
-Pipelines have one of three states: `active`, `silent`, and `inactive`.
-The first and last should be pretty clear.
-A `silent` pipeline is very similar to an `active` one, except anything that involves affecting the outside world are suppressed.
-This means that silent control pipelines keep their buffers full and are appraised of developments in whatever they control, but don't actually do anything.
-Silent alarm pipelines keep watching for deviations from normal conditions but don't log new alarms.
+Pipelines have one of two states: `active` and `inactive`.
+`silenced_until` defines whether a pipeline is silent or not. If it is a timestamp that is in the future or -1 (silenced forever), anything that involves affecting the outside world is suppressed.
+This means that silent control pipelines keep their buffers full and are appraised of developments in whatever they control, but don't actually do anything. Silent alarm pipelines keep watching for deviations from normal conditions but don't log new alarms.
 
 Pipelines only run as fast as the sensors they depend on.
 Various problems show up if identical timestamps start appearing for the same quantity, so an input node will throw an error if it gets the same value twice from the database.
@@ -22,7 +20,7 @@ Additionally, the pipeline does have a constant drift of 1ms per cycle (more if 
 
 When pipelines start it takes a few cycles for the internal buffers to fill up.
 If one node errors out, that process cycle is terminated, and some buffer nodes will error if they don't have enough in the buffer.
-Pipelines automatically silence themselves for as many cycles as they think are necessary, after which they will behave with whatever `status` is given in their config.
+Pipelines automatically silence themselves for as many cycles as they think are necessary.
 
 ## How to create a pipeline
 
