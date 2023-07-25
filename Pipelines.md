@@ -10,7 +10,7 @@ Basically almost any complex automatable task that relies on the freshest of dat
 ## Usage
 
 Pipelines have one of two states: `active` and `inactive`.
-`silenced_until` defines whether a pipeline is silent or not. If it is a timestamp that is in the future or -1 (silenced forever), anything that involves affecting the outside world is suppressed.
+`silent_until` defines whether a pipeline is silent or not. If it is a timestamp that is in the future or -1 (silenced forever), anything that involves affecting the outside world is suppressed.
 This means that silent control pipelines keep their buffers full and are appraised of developments in whatever they control, but don't actually do anything. Silent alarm pipelines keep watching for deviations from normal conditions but don't log new alarms.
 
 Pipelines only run as fast as the sensors they depend on.
@@ -136,7 +136,7 @@ Finally, the pipeline needs a name
 
   "name": "example_pipeline"
 
-If you aren't doing this from the website you'll also need to specify `status` (`inactive`) and `depends_on` (a list of the names of the sensors this pipeline needs). I recommend using the website because it will update the cross-references.
+If you aren't doing this from the website you'll also need to specify `status` (`inactive`), `depends_on` (a list of the names of the sensors this pipeline needs), and `silent_until` (`0`). I recommend using the website because it will update the cross-references.
 
 All together, the config looks like this. Note that fields automatically added by the website are not listed.
 
