@@ -287,9 +287,9 @@ This node does a simple alarm calculation, based on `low <= val <= high`
 
 None
 
-### SensorRespondingAlarm
+### DeviceRespondingInfluxNode and DeviceRespondingSyncNode
 
-This node throws an error if a value shows up later than it's supposed to
+These nodes throw an error if a value shows up later than it's supposed to. While the `DeviceRespondingInfluxNode` queries the database for new values, the `DeviceRespondingSyncNode` gets them directly from the device through the internal communication system.
 
 #### Config options:
 
