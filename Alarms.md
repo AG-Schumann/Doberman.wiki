@@ -1,5 +1,3 @@
-# Alarms
-
 How the whole alarm paradigm works in Doberman. Global configuration values are stored in the `alarm` document in the `experiment_config` collection (see the [database](Database) page for more info).
 
 ## Generating alarms
