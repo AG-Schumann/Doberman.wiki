@@ -296,7 +296,7 @@ This node checks a remote heartbeat file and issues alarms to the phone numbers 
 * `silence_duration`: how long should the pipeline be silenced after this node issued an alarm
 * `max_delay_sms`: how old in seconds can the timestamp be before this node sends SMS to the given phone numbers (defaults to 180s if not set)
 * `max_delay_phone`: how old in second can the timestamp be before this node sends SMS and phone calls to the given phone numbers (defaults to 600s if not set)
-* `directory`: Where is the remote heartbeat file located
+* `directory`: Where is the remote heartbeat file located (defaults to `/scratch` if not set)
 * `experiment_name`: look at the file called `remote_hb_<experiment_name>`
 
 ### SimpleAlarmNode
