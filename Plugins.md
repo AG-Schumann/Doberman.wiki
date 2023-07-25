@@ -55,32 +55,28 @@ You'll need to deploy this repo somewhere, and specify the path in the host conf
 ## Database entry
 
 You need to make an entry in the database so Doberman knows what's what. The entry should look like this:
-
     {
-        "name" : "SomeDeviceName1",
-        "address" : {
-            "ip" : "192.168.2.44",
-            "port" : 2885
-        },
-        "additional_params" : {
-            "c_ref" : 181,
-            "mode" : 2
-        },
-        "status": "offline",
-        "host": "slow_control_slave1",
-        "commands": [
+    "name" : <device name here>,
+    "address" : {
+            "ip" : "192.168.131.22",
+            "port" : 5000
+    },
+    "params": {
+        "key": "value"
+    },
+    "commands" : [
             {
-                "example": "set setpoint 177.6",
-                "pattern": "set setpoint [value]"
+                    "pattern" : "set setpoint [value]",
+                    "example" : "set setpoint 182.1"
             }
-        ],
-        "sensors": [
+    ],
+    "host" : "calliope",
+    "sensors" : [
             "T_LAB_01",
             "T_LAB_02",
             "W_LAB_01"
-        ],
-    }
-
+    ],
+}
 What the fields mean:
 * `name`: the name of the sensor. This determines the file and class the program will look for (stripping numbers at the end if necessary)
 * `address`: how to connect to the device. LAN controllers need `ip` and `port` fields. Serial devices must have a `tty` field (`S[\d]` for COM connections or `USB[\d]` for USB connections) and also a `baud`. If you specify a full path as the tty (eg `/dev/my_dev_here`) it'll use that, otherwise it assumes it's of the form `/dev/tty{tty}`.
