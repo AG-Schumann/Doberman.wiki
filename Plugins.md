@@ -54,38 +54,7 @@ You'll need to deploy this repo somewhere, and specify the path in the host conf
 
 ## Database entry
 
-You need to make an entry in the database so Doberman knows what's what. The entry should look like this:
-    {
-        "name" : <device name here>,
-        "address" : {
-            "ip" : "192.168.131.22",
-            "port" : 5000
-        },
-        "params": {
-            "key": "value"
-        },
-        "commands" : [
-            {
-                    "pattern" : "set setpoint [value]",
-                    "example" : "set setpoint 182.1"
-            }
-        ],
-        "host" : "calliope",
-        "sensors" : [
-            "T_LAB_01",
-            "T_LAB_02",
-            "W_LAB_01"
-        ],
-    }
-What the fields mean:
-* `name`: the name of the sensor. This determines the file and class the program will look for (stripping numbers at the end if necessary)
-* `address`: how to connect to the device. LAN controllers need `ip` and `port` fields. Serial devices must have a `tty` field (`S[\d]` for COM connections or `USB[\d]` for USB connections) and also a `baud`. If you specify a full path as the tty (eg `/dev/my_dev_here`) it'll use that, otherwise it assumes it's of the form `/dev/tty{tty}`.
-* `additional_params`: any other quantities your controller will need while operating. These quantities are set as class attributes before `self.set_parameters` is called (eg, `self.c_ref`).
-* `status`: either `online` or `offline`, this field is the status of the device readout.
-* `host`: the hostname of whichever machine is responsible for this device.
-* `commands`: a list of dictionaries detailing commands this device accepts. Used mainly for user benefit, the device driver doesn't know about these.
-* `sensors`: a list of all the sensors this device reads. Each should be the name of a sensor (with a corresponding entry in the [database](Database)). If you plan on adding sensors from the website, leave this as an empty list.
-Doberman will add a few extra fields it needs for operation, but the above are the things you need to specify.
+You need to make an entry in the database so Doberman knows what's what. The entry should look like we describe [here](https://github.com/AG-Schumann/Doberman/wiki/Database#devices).
 
 ### How Doberman finds your driver
 
