@@ -206,12 +206,14 @@ Nodes take some options during construction and others during runtime. Construct
 ### Common options
 
 **Construction options:**
+
 * `type`: the type of node (probably listed on this page)
 * `upstream`: a list of names of upstream nodes, required for everything except SourceNodes
 * `input_var`: the name (ie, Doberman sensor name, or `output_var` of something further up the graph) of the input variable this node expects. MergeNodes ignore this field, EvalNodes require a list of such quantities. Not all nodes will actually use this field but it must be specified (blank is ok in these cases).
 * (Optional) `output_var`: the name of the output variable. Defaults to `input_var`
 
 **Config options:**
+
 Do not specify `length` as a config value at the highest scope (ie, `node_config.general`). Things will behave in unexpected ways. This field must be specified only for specific nodes. Different types of node will do different things with this value.
 
 ### InfluxSourceNode
@@ -277,6 +279,26 @@ None
 
 None
 
+### DeviceRespondingInfluxNode and DeviceRespondingSyncNode
+
+These nodes throw an error if a value shows up later than it's supposed to. While the `DeviceRespondingInfluxNode` queries the database for new values, the `DeviceRespondingSyncNode` gets them directly from the device through the internal communication system.
+
+**Config options:**
+
+None
+
+### CheckRemoteHeartbeatNode
+
+This node checks a remote heartbeat file and issues alarms to the phone numbers in the file when the timestamp is too old.
+
+**Config options:**
+
+* `silence_duration`: how long should the pipeline be silenced after this node issued an alarm
+* `max_delay_sms`: how old in seconds can the timestamp be before this node sends SMS to the given phone numbers (defaults to 180s if not set)
+* `max_delay_phone`: how old in second can the timestamp be before this node sends SMS and phone calls to the given phone numbers (defaults to 600s if not set)
+* `directory`: Where is the remote heartbeat file located
+* `experiment_name`: look at the file called `remote_hb_<experiment_name>`
+
 ### SimpleAlarmNode
 
 This node does a simple alarm calculation, based on `low <= val <= high`
@@ -285,13 +307,7 @@ This node does a simple alarm calculation, based on `low <= val <= high`
 
 None
 
-### DeviceRespondingInfluxNode and DeviceRespondingSyncNode
 
-These nodes throw an error if a value shows up later than it's supposed to. While the `DeviceRespondingInfluxNode` queries the database for new values, the `DeviceRespondingSyncNode` gets them directly from the device through the internal communication system.
-
-**Config options:**
-
-None
 
 ### EvalNode
 
