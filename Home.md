@@ -45,10 +45,14 @@ We recommend having a server as the central host of the [databases](Database). Y
 
 #### Python
 
-Your server is probably going to be running x86_64 architecture, and things based on the Raspberry Pi run ARM (ARMv7 for the Pi 3, and ARMv8 for the Pi 4). This means you need separate python binaries. Doberman uses needs at least python3.8, and anaconda doesn't offer anything newer than python3.6 for the ARMv7. We built python3.9 from source for our Pis.
+Your server is probably going to be running x86_64 architecture, and things based on the Raspberry Pi run ARM (ARMv7 for the Pi 3, and ARMv8 for the Pi 4). This means you need separate python binaries. Doberman uses needs at least python3.8.
 
 You can use a single common installation of Doberman and its plugins, but you are probably going to need multiple python binaries. Environment management in this regards can be tricky but you can do a lot with careful manipulation of `PATH`.
 
+
+#### Hostnames
+When running Doberman on multiple hosts and/or using LAN-Devices, you'll want to make sure that the different instances can refer to each other by their names (e.g. the hypervisor will send a command via 'ssh doberman@hostname' not 'ssh doberman@ip'). So make sure that yousetup your `/etc/hostname` and `/etc/hosts` correctly.
+ 
 #### Readout infrastructure
 
 We had a very good experience basing the readout on the Raspberry Pi-based Revolution Pi PLC. There are other Pi-based PLCs (for instance one from Industrial Shields), and you'll probably have a similar experience with them. We very strongly recommend *against* using a bunch of things that connect via RS232-USB converters. That way lies madness and frustration. RS232 is ok because it's statically addressed, but USB is dynamically addressed, so unless you are really good with udev rules (I tried and failed), the device mapped to `/dev/ttyUSB0` can change.
