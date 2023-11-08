@@ -334,6 +334,14 @@ Sometimes a states is given as a byte where each bit stands for a different stat
 
 None
 
+### TriggeredAlarmsNode
+
+This node if the `alarm_is_triggered` field of any sensor in `sensors_to_check` is `True` and returns 1 or 0, accordingly.
+
+**Config options:**
+* `sensors_to_check`: Either list of sensor names or `any` to check all sensors in the database
+
+
 ### EvalNode
 
 This node executes a user-specified operation. Input values are collected into a dict named `v` and config values into a dict named `c`, so the operation can access them. For instance, `v['input_var1'] + 0.3*math.sin(v['input_var2'] + c['offset'])` is a valid two-input operation. The math library is available.
