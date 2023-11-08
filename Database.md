@@ -65,6 +65,7 @@ Each sensor needs an entry in the `sensors` collection. Each entry should look l
         "alarm_recurrence" : 3,
         "alarm_thresholds" : [13, 28],
         "alarm_level" : 0,
+        "alarm_is_triggered": False,
         "pipelines" : [ ],
         "device" : <device name>,
         "value_xform": [0, 1],
@@ -82,9 +83,10 @@ What the fields mean:
 * `alarm_recurrence`: how many subsequent values outside of the alarm thresholds must occur before an alarm state is entered.
 * `alarm_thresholds`: low and high thresholds that demarcate the "safe" or "acceptable" range of values.
 * `alarm_level`: the base alarm level.
+* `alarm_is_triggered`: boolean to show whether the sensor is in a state of alarm. Only updated when corresponding AlarmNode is running.
 * `pipelines`: a list of pipelines that require this sensor. Used by the website, not by Doberman.
 * `device`: the name of the readout device
-* `value_xform`: optional, you can have a polynomial tranformation applied to the raw number a sensor returns before it gets sent downstream. This is useful for converting from ADC units into physical quantities. Values are given in little-endian form, and the result is calculated by `sum(a_i*x**i for i, a_i in enumerate(value_xform))` so a value of `[0, 1]` means no change.
+* `value_xform`: optional, you can have a polynomial transformation applied to the raw number a sensor returns before it gets sent downstream. This is useful for converting from ADC units into physical quantities. Values are given in little-endian form, and the result is calculated by `sum(a_i*x**i for i, a_i in enumerate(value_xform))` so a value of `[0, 1]` means no change.
 * `readout_command`: what bit of text is passed to the corresponding Device to read this quantity out? Might be something like `read:ch1` or some such, see the hardware manual.
 
 Here is another example where the sensor produces integer values and uses a corresponding integer alarm: 
@@ -99,6 +101,7 @@ Here is another example where the sensor produces integer values and uses a corr
         "readout_interval" : 1,
         "alarm_recurrence" : 3,
         "alarm_level" : 2,
+        "alarm_is_triggered": False,
         "pipelines" : [ ],
         "device" : <device name>,
         "value_xform": [0, 1],
