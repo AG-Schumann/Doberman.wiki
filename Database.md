@@ -218,11 +218,13 @@ Global settings about alarms, like connection details and stuff.
                 900,
                 300
         ],
+        "silence_duration_cant_send" : 60,
         "escalation_config" : [
                 24,
                 8,
                 2
         ],
+        "max_reading_delay" : 30,
         "connection_details" : {
                 "email" : {
                         "server" : "smtp.gmail.com",
@@ -284,7 +286,9 @@ Global settings about alarms, like connection details and stuff.
 What the fields mean:
 * `name`: `alarm`
 * `silence_duration`: pipelines that generate alarms will automatically silence themselves (suppressing further alarms) for this many seconds per level, so you don't get spammed
+* `silence_duration_cant_send: If there is an exception during sending the alarm the corresponding pipeline while be silenced for this many seconds before it tries again.
 * `escalation_config`: how long an alarm stays at a given level (in number of messages) before it's escalated.
+* `max_reading_delay`: For the DeviceResponding nodes: trigger alarm when the reading is more delayed than this number of seconds.
 * `connection_details`: a dict with all the info the AlarmMonitor needs to send emails, SMS messages, and phone calls.
 * `recipients`: an array that defines who gets messages in case of an alarm for a given level (base level + escalation). Allowed values are `shifters`, `experts`, and `everyone`.
 * `protocols`: an array that defines how recipients are contacted for a given level (base level + escalation). Allowed values are `email`, `sms`, and `phone`. 
