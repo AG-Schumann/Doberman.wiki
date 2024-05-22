@@ -341,6 +341,19 @@ This node if the `alarm_is_triggered` field of any sensor in `sensors_to_check` 
 **Config options:**
 * `sensors_to_check`: Either list of sensor names or `any` to check all sensors in the database
 
+### TimeSinceAlarmNode
+
+Checks whether a sensor was at a `alarm_value` for longer than a `max_duration`
+
+**Construction options:**
+None
+
+**Config options:**
+* `alarm_value`: value that should trigger the alarm
+* `max_duration`: maximal duration for which the value is allowed to be at alarm_value before logging an alarm
+* `alarm_level`: base level of the alarm (note we don't take the one from the sensor since this is reserved for
+                 the IntegerAlarmNode (SimpleAlarmNode)).
+
 
 ### EvalNode
 
