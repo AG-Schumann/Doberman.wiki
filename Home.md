@@ -26,7 +26,7 @@ Installation tested for Ubuntu 18.04. YMMV.
 5. Doberman assumes a certain database structure, described on [this page](Database).
 
 ### InfluxDB
-1. Follow [the instructions](https://portal.influxdata.com/downloads/) to download and setup InfluxDB.
+1. Follow [the instructions](https://www.influxdata.com/) to download and setup InfluxDB OSS v2. The new major version v3 changes the querying format (again) so it is not supported at the moment.
 2. Set up an organization and two buckets, one will hold the "general" data and one will host data from the system monitor. We recommend an infinite retention policy for the general data and something like 30 days for the system monitor (unless you want that data kept for longer). You'll also need to set up an access token.
 3. Map these two buckets and retention policy to databases following [these steps](https://docs.influxdata.com/influxdb/v2.0/query-data/influxql/#map-unmapped-buckets).
 
